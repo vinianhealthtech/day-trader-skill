@@ -3,7 +3,7 @@
 11 Claude skills for day trading: scan thousands of charts, track breaking news, time every entry and exit, and replay every outcome before you risk a dollar.
 
 Free, MIT, no signup, no API key. The tools are plain Python that read free
-public data: Yahoo Finance charts, Nasdaq Trader's symbol lists, SEC EDGAR
+public data: Yahoo Finance charts, NSE's equity list, SEC EDGAR
 and the House Clerk.
 
 One scans thousands of charts for setups. Another tracks breaking news on
@@ -84,25 +84,26 @@ alerts: stop, target, flat by the close                                       (w
 news / analyst / pelosi                                                        (on a schedule)
 ```
 
-An example, the trade in the reel: Tesla, Monday October 19 2026, real data.
+An example, the trade in the reel: Tesla, Monday October 19 2026, real data,
+with its bars moved onto the NSE session (9:15 AM to 3:30 PM IST).
 
-1. **`/trader-scanner`** at 10:15 AM ET: of the 231 charts in the reel's
+1. **`/trader-scanner`** at 10:00 AM IST: of the 231 charts in the reel's
    scan, 42 had closed above their 15-minute opening range. TSLA is one: range 354.47 to 362.18,
-   the 10:10 candle closed at 364.18, 0.55 % over the top.
-2. **`/trader-news`**: the morning's TSLA headlines, in New York time
-   ("Tesla-SpaceX Merger Mania Strikes Wall Street Ahead of Earnings", 8:04,
+   the 9:55 candle closed at 364.18, 0.55 % over the top.
+2. **`/trader-news`**: the TSLA headlines, in India time (IST)
+   ("Tesla-SpaceX Merger Mania Strikes Wall Street Ahead of Earnings", 17:34,
    tagged earnings and deal). Tesla reports this week: a day trade is out
    before the close, so it is not exposed to the report.
-3. **`/trader-entry`** watched TSLA bar by bar. At 10:12 it said waiting (the
-   10:10 bar was still forming). At 10:15 it said triggered: the first
+3. **`/trader-entry`** watched TSLA bar by bar. At 9:57 it said waiting (the
+   9:55 bar was still forming). At 10:00 it said triggered: the first
    5-minute close above the range, 364.18.
 4. **`/trader-exit`** set the plan before the entry: stop at the range's
    midpoint, 358.32, so 5.86 a share at risk; target one times that risk,
-   370.04; flat by 3:55 PM either way.
+   370.04; flat by 3:15 PM either way.
 5. **`/trader-timemachine`** replayed the rest of the day 10,000 times, each
    5-minute candle drawn from TSLA's own candles at that time of day over the
    previous 59 sessions (seed 19, so anyone can repeat it): target first
-   29.4 %, stop first 25.5 %, still open at the close 45.1 %. It also re-ran
+   28.0 %, stop first 23.5 %, still open at the close 48.5 %. It also re-ran
    the same rule on those 59 real sessions: it fired 33 times, 13 hit the
    target, 15 the stop, 5 neither. Its verdict: close to a coin flip. That is
    the point of looking before you risk a dollar.
@@ -117,7 +118,7 @@ An example, the trade in the reel: Tesla, Monday October 19 2026, real data.
    that exact order. Claude calls your brokerage connector (Alpaca's MCP
    server, paper account by default), and Claude's own "Allow once / Deny"
    card asks you one more time.
-9. **`/trader-alerts`** rings on the stop, the target and at 3:55 PM to
+9. **`/trader-alerts`** rings on the stop, the target and at 3:15 PM to
    flatten whatever is still open.
 
 ## The tools
@@ -126,7 +127,7 @@ All standard-library Python. The data tools read public endpoints and are
 polite about it.
 
 ```bash
-python3 trader-scanner/scan.py universe                                # ~5,900 US stocks, Nasdaq Trader
+python3 trader-scanner/scan.py universe                                # ~2,400 NSE stocks, EQ series
 python3 trader-scanner/scan.py daily                                   # pre-market setups, whole universe
 python3 trader-scanner/scan.py orb --at 10:15                          # opening-range breakouts so far
 python3 trader-news/news.py --tickers TSLA --hours 12                  # headlines, 8-Ks, today's move
@@ -148,7 +149,8 @@ python3 -m unittest discover -s tests -v
 ```
 
 The tests run offline, on fixtures cut from real data: TSLA's 5-minute bars
-for the 60 days to October 19 2026, the 10:15 AM opening-range scan, Yahoo's
+for the 60 days to October 19 2026 (moved onto the NSE session), the 10:00 AM
+IST opening-range scan, Yahoo's
 TSLA headlines that morning, the House Clerk's 2026 index, real PTR text and
 real XBRL facts. They reproduce every number in the example above.
 

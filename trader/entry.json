@@ -1,0 +1,22 @@
+{
+  "created_by": "trader-entry",
+  "symbol": "RELIANCE.NS",
+  "setup": "orb",
+  "side": "buy",
+  "date": "2026-11-19",
+  "status": "triggered",
+  "time": "1:30 PM",
+  "bar_start": "13:25",
+  "bar_index": 50,
+  "price": 1367.1,
+  "level": 1366.7,
+  "interval": "5m",
+  "opening_range": {
+    "high": 1366.7,
+    "low": 1355.2,
+    "minutes": 15
+  },
+  "source": "yahoo",
+  "checked_at": "2026-11-19T16:30:11Z",
+  "reason": "the 13:25 bar closed above the range high"
+}

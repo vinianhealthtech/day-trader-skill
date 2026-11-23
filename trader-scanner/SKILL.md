@@ -2,8 +2,8 @@
 name: trader-scanner
 description: >-
   Chart Scanner. Scans thousands of charts for setups: opening-range
-  breakouts, flags, oversold bounces. Builds the list of US-listed common
-  stocks, ordinary shares and ADRs from Nasdaq Trader's symbol directories,
+  breakouts, flags, oversold bounces. Builds the list of NSE stocks you can
+  day trade (the EQ series) from NSE's own equity list,
   runs a pre-market scan of daily closes (20-day closing-high breakout, bull
   flag, reclaimed the 20-day average, oversold, oversold bounce) and an
   intraday opening-range breakout scan on 5-minute bars, then writes
@@ -30,14 +30,15 @@ the scanner does not change that. It only saves you from flipping through
 python3 "${CLAUDE_SKILL_DIR}/scan.py" universe                       # -> trader/universe.txt
 python3 "${CLAUDE_SKILL_DIR}/scan.py" daily                          # before the open -> trader/watchlist.json
 python3 "${CLAUDE_SKILL_DIR}/scan.py" daily --symbols TSLA,NVDA,AMD  # or --watchlist FILE, --limit 200
-python3 "${CLAUDE_SKILL_DIR}/scan.py" orb                            # after 9:50 AM ET -> trader/watchlist.json
-python3 "${CLAUDE_SKILL_DIR}/scan.py" orb --at 10:15                 # cut the clock at 10:15 AM ET
+python3 "${CLAUDE_SKILL_DIR}/scan.py" orb                            # after 9:35 AM IST -> trader/watchlist.json
+python3 "${CLAUDE_SKILL_DIR}/scan.py" orb --at 10:15                 # cut the clock at 10:15 AM IST
 python3 "${CLAUDE_SKILL_DIR}/scan.py" orb --watchlist trader/watchlist.json --json
 ```
 
-Flags: `--min-price 5` and `--min-volume` (daily 1,000,000, orb 0),
+Flags: `--min-price 5` (rupees), `--min-value` (daily only: price times volume, default
+₹10 crore, `0` turns it off), `--min-volume` in shares (off by default),
 `--or-minutes 15`, `--max-confirm 200` (orb stage 2),
-`--now "2026-10-19 10:15"` (New York time) to pin the clock, `--offline PATH`
+`--now "2026-10-19 10:15"` (IST) to pin the clock, `--offline PATH`
 to read saved Yahoo files, `--no-write`, `--show N`, `--json`. Exit code 0
 when the scan found something, 1 when it found nothing or could not run (the
 reason is one plain line).
@@ -48,40 +49,35 @@ reason is one plain line).
 | --- | --- |
 | `trader/universe.txt` | written by `universe`: one `SYMBOL\|Name` a line, read by `daily` and `orb` |
 | `trader/watchlist.json` | written by `daily` and `orb`: `mode`, `as_of`, `universe`, `scanned`, `failed`, `hits[]`. trader-news and trader-entry read `hits[].symbol` |
-| `trader/config.json` | read by `orb`: `no_entries_after` (default 15:30) |
+| `trader/config.json` | read by `orb`: `no_entries_after` (default 15:00) |
 
 ## The universe
 
-`universe` downloads `nasdaqlisted.txt` and `otherlisted.txt` from
-nasdaqtrader.com/dynamic/SymDir and keeps a row when, in this order:
+`universe` downloads NSE's equity list, `EQUITY_L.csv` from
+nsearchives.nseindia.com/content/equities, and keeps a row when:
 
-1. It is not a test issue, not an ETF, not NextShares.
-2. It is a plain ticker: 1 to 5 letters, or 1 to 4 letters plus one class
-   letter after a dot (BRK.B). A `$` preferred (ABR$D) is out, and so is a
-   `.U`, `.W` or `.R` suffix (units, warrants, rights).
-3. Out, whatever else the name says: warrants; SPAC units and rights ("Units,
-   each consisting of", "Rights to receive"); notes, ETNs, debentures; a %
-   coupon; "Depositary Shares" that are not American or Global (those carry a
-   preferred).
-4. In: the name calls it common stock, common shares or units, ordinary
-   shares, shares of beneficial interest, ADS / ADR / American or Global
-   depositary shares, or partnership or trust units.
-5. Out: the name still says unit, right, bond, preferred or preference.
-6. In: everything else (plain names like "AMETEK, Inc.").
+1. Its series is EQ. BE and BZ are trade-for-trade: every trade there is
+   delivered, so you cannot buy and sell them the same day.
+2. Its symbol is 1 to 20 capital letters, digits, `&` or `-` (M&M,
+   BAJAJ-AUTO, 3MINDIA).
 
-On the Oct 19 2026 files this keeps 5,943. The reel said 5,259: that count
-came from an ad hoc filter (names that say common or ordinary, no ADRs). All
-5,259 of those are in this list; the 684 extra are mostly ADRs, closed-end
-funds and partnership units. The Oct 20 files gave 5,942.
+Each one is written as its Yahoo ticker, `SYMBOL.NS|Name of company`. On the
+Nov 20 2026 file this keeps 2,407 of 2,631 rows (191 BE and 33 BZ left out).
+NSE's CDN refuses a user agent that holds a URL, so this one request goes out
+without the project link. `universe` overwrites `trader/universe.txt`: keep a
+hand-made list in another file and pass it with `--universe` or `--symbols`.
 
 ## The daily scan (before the open)
 
-Yahoo's spark endpoint returns closes for 20 symbols a request, so 5,942
-symbols take 298 requests. On Oct 20 2026 that took 145 seconds with the
+Yahoo's spark endpoint returns closes for 20 symbols a request, so 2,407
+symbols take 121 requests. On Nov 20 2026 that took 75 seconds with the
 polite pause (0.3 s). Liquidity comes from the spark meta: last price at
-least `--min-price` and last session's volume at least `--min-volume`. Run it
-before the open or after the close: during the session the volume is the
-day's so far, and today's daily bar is left out until 4:00 PM.
+least `--min-price` and last session's traded value (price times volume) at
+least `--min-value`, ₹10 crore by default. A rupee floor works across prices:
+a share-count floor would drop ABB at ₹5,000 a share and keep a ₹10 penny
+stock. On Nov 20, 667 of the 2,407 cleared it. Run it before the open or after
+the close: during the session the volume is the day's so far, and today's
+daily bar is left out until the 3:30 PM close.
 
 The setups are computed from daily closes only (spark has no highs or lows),
 so they are close cousins of the reel's `refs/scan.py`, which used highs and
@@ -101,8 +97,8 @@ listed most traded first (price times volume).
 
 ## The opening-range breakout scan (during the session)
 
-The opening range is the first `--or-minutes` (15) of the session: the 9:30,
-9:35 and 9:40 five-minute bars. A hit is the first completed 5-minute bar
+The opening range is the first `--or-minutes` (15) of the session: the 9:15,
+9:20 and 9:25 five-minute bars. A hit is the first completed 5-minute bar
 to CLOSE above the range high, at that bar's close time.
 
 1. Stage 1, every symbol: spark closes of today's 5-minute bars, 20 a
@@ -118,34 +114,36 @@ to CLOSE above the range high, at that bar's close time.
 
 Timing, live on Tue Oct 20 2026 (a strong morning): 100 liquid names at
 10:01 AM took 35 seconds (5 spark requests, 70 v8 charts, 51 of 91 usable
-charts broke out). The whole universe at 10:03 AM took about 4 minutes (298
-spark requests, then 200 v8 charts): 2,448 usable charts, 1,782 candidates,
-the 200 most traded checked, 119 of those broke out. For a fast answer, scan
+charts broke out). The whole US universe at 10:03 AM took about 4 minutes
+(298 spark requests, then 200 v8 charts): 2,448 usable charts, 1,782
+candidates, the 200 most traded checked, 119 of those broke out. NSE's 2,407
+stocks take 121 spark requests, so stage 1 is about 40 % of that. For a fast answer, scan
 the daily watchlist or a list of names you trade (`--watchlist`, `--symbols`).
 
-A chart is usable only when every 5-minute bar from 9:30 to the cutoff is
+A chart is usable only when every 5-minute bar from 9:15 to the cutoff is
 there; a missing bar means a halt or a thin stock. Null closes are dropped,
-a bar off the 5-minute grid (the live tick, like 10:58:07) is dropped, and a
-bar counts only once it is complete (start + 5 minutes). Before 9:50 AM, on a
-weekend or holiday, after the close, or after `no_entries_after` (an expired
-setup) it prints one plain line and writes nothing. The 1:00 PM early closes
-are in the calendar.
+a bar off the 5-minute grid (the live tick, like 10:43:07) is dropped, and a
+bar counts only once it is complete (start + 5 minutes). Before 9:35 AM IST, on a
+weekend or NSE holiday, after the 3:30 PM close, or after `no_entries_after`
+(an expired setup) it prints one plain line and writes nothing. NSE has no
+early closes.
 
 ## Data and limits
 
 - Yahoo's chart and spark endpoints are free, unofficial and can lag. Bars are
   5-minute bars, bar by bar, never tick by tick. query2 first, query1 on a 429
   or 5xx, one retry after a 5-second wait on a 429.
-- Partial results are said as partial: "Fetched 4,980 of 5,259 charts (279
+- Partial results are said as partial: "Fetched 2,380 of 2,407 charts (27
   failed or had no data)". Never round a partial scan up to "the whole market".
-- NYSE holidays and early closes for 2026 and 2027 (nyse.com, read 2026-10-13).
+- NSE trading hours (9:15 AM to 3:30 PM IST) and the NSE equity-segment
+  trading holidays for 2026 (nseindia.com). NSE has no early closes.
 
 ## Steps
 
 1. Once a week or so: `scan.py universe`.
 2. Before the open: `scan.py daily`. Tell the user the counts (fetched,
    liquid, scanned, hits) and the top few by setup.
-3. After 9:50 AM ET (10:15 is the classic): `scan.py orb`. Tell the user how
+3. After 9:35 AM IST (10:00 is the classic): `scan.py orb`. Tell the user how
    many usable charts broke their range and when, and that a later hit is
    closer to the price now.
 4. The user picks one chart. Hand it on: `/trader-news TICKER` (what is moving
@@ -153,24 +151,25 @@ are in the calendar.
 
 ## Example: the reel
 
-Monday Oct 19 2026, scan at 10:15 AM over the reel's 234-ticker wall
-(`tests/fixtures/trader-scanner/wall5m-2026-10-19.json.gz`, real Yahoo charts):
+Monday Oct 19 2026, scan at 10:00 AM IST over the reel's 234-ticker wall
+(`tests/fixtures/trader-scanner/wall5m-2026-10-19.json.gz`, real Yahoo charts
+moved onto the 9:15 IST session):
 
 ```
-python3 scan.py orb --offline wall5m-2026-10-19.json.gz --now "2026-10-19 10:15" --min-price 0
+python3 scan.py orb --offline wall5m-2026-10-19.json.gz --now "2026-10-19 10:00" --min-price 0
 Fetched 233 of 234 charts (1 failed or had no data); 231 usable; 95 candidates, 95 confirmed with real highs and lows.
-42 of 231 charts closed above their opening-range high by 10:15 AM:
-   9:50 AM  AMC         $2.97  range 2.90 to 2.96  +0.50% over
+42 of 231 charts closed above their opening-range high by 10:00 AM:
+   9:35 AM  AMC         $2.97  range 2.90 to 2.96  +0.50% over
   ...
-  10:15 AM  TSLA      $364.18  range 354.47 to 362.18  +0.55% over
+  10:00 AM  TSLA      $364.18  range 354.47 to 362.18  +0.55% over
 ```
 
 The reel's wall had no price floor (AMC at $2.97 is one of the 42), hence
-`--min-price 0`; with the default $5 floor it is 41. TSLA's range is the 9:30
-to 9:40 bars, high 362.18, low 354.47; the 10:10 bar closed at 364.18, 0.55 %
-over the high, at 10:15 AM. The user picks TSLA and Claude hands it to
-`/trader-news TSLA`, then `/trader-entry TSLA`. In the reel the universe was
-5,259 US stocks; this tool's rule gives 5,943 on the same files.
+`--min-price 0`; with the default $5 floor it is 41. TSLA's range is the 9:15
+to 9:25 bars, high 362.18, low 354.47; the 9:55 bar closed at 364.18, 0.55 %
+over the high, at 10:00 AM. The user picks TSLA and Claude hands it to
+`/trader-news TSLA`, then `/trader-entry TSLA`. The reel's wall is US charts
+moved onto the NSE session; a live NSE scan lists tickers like ITC.NS.
 
 The pre-market scan that morning (closes through Fri Oct 16, the reel's daily
 charts) tags BLK, CI, XOM and HD a 20-day breakout, CCL a bull flag, F, JPM

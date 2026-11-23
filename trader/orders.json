@@ -1,0 +1,31 @@
+{
+  "created_by": "trader-budget",
+  "created_at": "2026-11-19T16:58:35Z",
+  "status": "proposed",
+  "paper": true,
+  "note": "Proposals only. Nothing is placed until trader-risk passes each order and you say yes to it in the chat.",
+  "source": "trader/plan.json (RELIANCE.NS orb 2026-11-19)",
+  "orders": [
+    {
+      "symbol": "RELIANCE.NS",
+      "side": "buy",
+      "qty": "73",
+      "type": "market",
+      "time_in_force": "day",
+      "order_class": "bracket",
+      "take_profit_limit_price": "1379.40",
+      "stop_loss_stop_price": "1360.95",
+      "why": "opening-range breakout on RELIANCE.NS: 73 shares, bound by your max order (73 x 6.15 = $448.95 at the stop)",
+      "plan": {
+        "entry": 1367.1,
+        "stop": 1360.95,
+        "target": 1379.4,
+        "risk_per_share": 6.15,
+        "max_loss": 448.95,
+        "setup": "orb",
+        "entry_time": "1:30 PM",
+        "flat_by": "15:15"
+      }
+    }
+  ]
+}
