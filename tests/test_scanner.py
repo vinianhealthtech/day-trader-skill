@@ -233,8 +233,8 @@ class Daily(unittest.TestCase):
         hits, counts, last = scan.scan_daily(self.data, self.syms, scan.parse_now("2026-10-19 09:00"), 0, 0)
         self.assertEqual({h["symbol"]: h["setups"] for h in hits}, self.EXPECT)
         self.assertEqual(last, D(2026, 10, 16))
-        self.assertEqual(counts, {"requested": 19, "fetched": 19, "illiquid": 0, "short": 0, "scanned": 19,
-                                  "hits": 15})
+        self.assertEqual(counts, {"requested": 19, "fetched": 19, "illiquid": 0, "short": 0, "stale": 0,
+                                  "stale_symbols": [], "scanned": 19, "hits": 15})
         for sym, tag in self.REEL.items():
             self.assertIn(tag, self.EXPECT[sym], sym)
         blk = [h for h in hits if h["symbol"] == "BLK"][0]
@@ -275,6 +275,19 @@ class Daily(unittest.TestCase):
         self.assertEqual(scan.rupees(1e8), "\u20b910 crore")
         self.assertEqual(scan.rupees(5e5), "\u20b95 lakh")
         self.assertEqual(scan.rupees(5), "\u20b95")
+
+    def test_a_chart_missing_the_latest_close_is_stale(self):
+        # Yahoo sometimes leaves the newest daily close null (ECLERX.NS on Mon Nov 23 2026): that chart
+        # must not be scanned on the session before, as if it were the latest close
+        now = scan.parse_now("2026-10-19 09:00")
+        blk = self.data["BLK"]
+        fri = [i for i, t in enumerate(blk["t"]) if scan.ts_to_eastern(t).date() == D(2026, 10, 16)]
+        gap = dict(blk, c=[None if i in fri else c for i, c in enumerate(blk["c"])])
+        hits, counts, last = scan.scan_daily(dict(self.data, BLK=gap), self.syms, now, 0, 0)
+        self.assertEqual(last, D(2026, 10, 16))
+        self.assertEqual((counts["stale"], counts["stale_symbols"], counts["scanned"]), (1, ["BLK"], 18))
+        self.assertNotIn("BLK", [h["symbol"] for h in hits])
+        self.assertEqual(len(hits), 14)
 
     def test_short_and_empty_charts(self):
         s = {"t": [ts("2026-10-%02d 09:15" % d) for d in range(1, 11)], "c": [10.0] * 10,

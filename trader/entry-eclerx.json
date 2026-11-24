@@ -1,0 +1,22 @@
+{
+  "created_by": "trader-entry",
+  "symbol": "ECLERX.NS",
+  "setup": "orb",
+  "side": "buy",
+  "date": "2026-11-23",
+  "status": "triggered",
+  "time": "9:45 AM",
+  "bar_start": "09:40",
+  "bar_index": 5,
+  "price": 1527.0,
+  "level": 1517.5,
+  "interval": "5m",
+  "opening_range": {
+    "high": 1517.5,
+    "low": 1463.5,
+    "minutes": 15
+  },
+  "source": "yahoo",
+  "checked_at": "2026-11-23T04:15:27Z",
+  "reason": "the 9:40 bar closed above the range high"
+}

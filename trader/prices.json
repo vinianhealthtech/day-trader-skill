@@ -1,0 +1,16 @@
+{
+  "as_of": "2026-11-23T04:59:47Z",
+  "source": "yahoo",
+  "note": "Delayed quotes for alerts and sizing checks. Your broker's price is the one that fills. detail.fetched is when each price was read.",
+  "prices": {
+    "LCL.NS": 464.25
+  },
+  "detail": {
+    "LCL.NS": {
+      "prev_close": 460.7,
+      "time": "2026-11-23T04:59:44Z",
+      "source": "yahoo",
+      "fetched": "2026-11-23T04:59:47Z"
+    }
+  }
+}

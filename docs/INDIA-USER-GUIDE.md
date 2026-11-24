@@ -39,7 +39,7 @@ All times are India time (IST). NSE's regular session runs from 9:15 AM to
 | **8:00 – 9:00** | Pre-market scan of yesterday's closes | `/trader-scanner` or "pre-market scan" | `trader/watchlist.json`: breakouts, flags, oversold charts |
 | **8:30 – 9:10** | Narrow the list; read the news | "keep only the banks" · `/trader-news` | A shorter watchlist; headlines per stock |
 | **9:00 – 9:15** | Pre-open session: watch, do nothing | "is the market open?" | The opening bell alert |
-| **9:15 – 9:30** | The opening range forms. **Do not trade.** | — | — |
+| **9:15 – 9:30** | The opening range forms. **Do not trade.** | | |
 | **9:35 – 10:00** | Opening-range breakout scan | `/trader-scanner` (orb mode) | Which charts closed above their 15-minute range, and when |
 | **9:45 – 15:00** | **Entry window.** Pick ONE chart and time the entry | `/trader-entry SBIN.NS` | WAITING / TRIGGERED / EXPIRED |
 | **Right after a trigger** | Set the stop and the target | `/trader-exit` | `trader/plan.json` |
@@ -49,9 +49,9 @@ All times are India time (IST). NSE's regular session runs from 9:15 AM to
 | | See the ticket; say yes or no | `/trader-broker` | A plain ticket; you place it with your broker (section 8) |
 | | Set the alerts | `/trader-alerts` | Stop, target and "flat by 15:15" alerts |
 | **While the trade is open** | Check alerts every few minutes | `/loop 5m /trader-alerts` | One line per alert that rang |
-| **15:00** | No new entries after this | — | trader-risk blocks late entries |
+| **15:00** | No new entries after this | | trader-risk blocks late entries |
 | **15:15** | **Flat by.** Close anything still open | "flatten my position" | A sell ticket |
-| **15:30** | Market closes | — | — |
+| **15:30** | Market closes | | |
 | **After 15:30** | Review the day; tomorrow's pre-market scan | `/trader-scanner` (daily) | Tomorrow's watchlist |
 
 The chain, one trade:
@@ -717,13 +717,13 @@ All amounts are rupees. All times are IST.
 
 | Key | Default | Meaning |
 |---|---|---|
-| `budget` | — | The money this is for. Only money you can afford to lose |
+| `budget` | yours | The money this is for. Only money you can afford to lose |
 | `cash_buffer_pct` | 10 | Always keep this % in cash |
 | `max_position_pct` | 75 | Largest single position, % of budget |
-| `max_order_usd` | — | Largest single order, ₹ |
-| `min_order_usd` | — | Smallest order worth placing, ₹ |
-| `max_loss_per_trade_usd` | — | Most one trade may lose if the stop fills at the stop, ₹ |
-| `max_daily_loss_usd` | — | Total of today's max losses at the stops, ₹ |
+| `max_order_usd` | yours | Largest single order, ₹ |
+| `min_order_usd` | yours | Smallest order worth placing, ₹ |
+| `max_loss_per_trade_usd` | yours | Most one trade may lose if the stop fills at the stop, ₹ |
+| `max_daily_loss_usd` | yours | Total of today's max losses at the stops, ₹ |
 | `max_trades_per_day` | 3 | New entries per day |
 | `max_orders_per_day` | 10 | All orders per day |
 | `min_reward_risk` | 1.0 | Target distance ÷ stop distance must be at least this |
@@ -737,7 +737,7 @@ All amounts are rupees. All times are IST.
 | `blocked` | [] | Tickers you never trade, e.g. `["YESBANK.NS"]` |
 | `allow_options` / `allow_margin` / `allow_short` | false | Keep off |
 | `pdt_guard` | false | A US rule; leave off in India |
-| `sec_user_agent` | — | "Your Name you@example.com"; only for the SEC tools |
+| `sec_user_agent` | yours | "Your Name you@example.com"; only for the SEC tools |
 
 ---
 

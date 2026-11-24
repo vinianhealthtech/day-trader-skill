@@ -1,0 +1,28 @@
+{
+  "created_by": "trader-exit",
+  "symbol": "ECLERX.NS",
+  "side": "buy",
+  "date": "2026-11-23",
+  "setup": "orb",
+  "entry": 1527.0,
+  "entry_time": "9:45 AM",
+  "entry_bar": 5,
+  "interval": "5m",
+  "opening_range": {
+    "high": 1517.5,
+    "low": 1463.5,
+    "minutes": 15
+  },
+  "stop": 1490.5,
+  "stop_rule": "or_mid",
+  "stop_label": "opening-range midpoint",
+  "target": 1600.0,
+  "target_r": 2.0,
+  "target_label": "2R (two times the risk)",
+  "risk_per_share": 36.5,
+  "reward_risk": 2.0,
+  "flat_by": "15:15",
+  "stop_detail": "(\u20b91,517.50 + \u20b91,463.50) / 2 = \u20b91490.5",
+  "created_at": "2026-11-23T04:16:10Z",
+  "note": "A stop is a plan, not a guarantee: a gap or a fast market can fill past it."
+}

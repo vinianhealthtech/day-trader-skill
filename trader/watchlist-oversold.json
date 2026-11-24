@@ -1,0 +1,239 @@
+{
+  "created_by": "trader-scanner",
+  "created_at": "2026-11-21T03:43:52Z",
+  "mode": "daily",
+  "as_of": "2026-11-20 close",
+  "universe": 2407,
+  "scanned": 793,
+  "failed": 0,
+  "source": "yahoo",
+  "filters": {
+    "min_price": 5.0,
+    "min_volume": 0,
+    "min_value": 100000000.0
+  },
+  "note": "A scan is a list of charts that match a rule, not a list of stocks to buy.",
+  "hits": [
+    {
+      "symbol": "OAL.NS",
+      "setups": [
+        "oversold"
+      ],
+      "price": 430.6,
+      "close_date": "2026-11-19",
+      "rsi": 29.1,
+      "volume": 5266433
+    },
+    {
+      "symbol": "IIFLCAPS.NS",
+      "setups": [
+        "oversold"
+      ],
+      "price": 311.45,
+      "close_date": "2026-11-20",
+      "rsi": 18.1,
+      "volume": 3853990
+    },
+    {
+      "symbol": "CREDITACC.NS",
+      "setups": [
+        "oversold_bounce"
+      ],
+      "price": 981.7,
+      "close_date": "2026-11-20",
+      "rsi": 31.2,
+      "volume": 894730
+    },
+    {
+      "symbol": "PIIND.NS",
+      "setups": [
+        "oversold"
+      ],
+      "price": 1597.4,
+      "close_date": "2026-11-20",
+      "rsi": 23.2,
+      "volume": 505448
+    },
+    {
+      "symbol": "EBGNG.NS",
+      "setups": [
+        "oversold"
+      ],
+      "price": 470.35,
+      "close_date": "2026-11-20",
+      "rsi": 26.7,
+      "volume": 1433816
+    },
+    {
+      "symbol": "THANGAMAYL.NS",
+      "setups": [
+        "oversold"
+      ],
+      "price": 3813.0,
+      "close_date": "2026-11-20",
+      "rsi": 26.5,
+      "volume": 144250
+    },
+    {
+      "symbol": "ABFRL.NS",
+      "setups": [
+        "oversold_bounce"
+      ],
+      "price": 37.75,
+      "close_date": "2026-11-20",
+      "rsi": 36.5,
+      "volume": 11404029
+    },
+    {
+      "symbol": "RATEGAIN.NS",
+      "setups": [
+        "oversold_bounce"
+      ],
+      "price": 679.05,
+      "close_date": "2026-11-20",
+      "rsi": 33.5,
+      "volume": 629210
+    },
+    {
+      "symbol": "SHANTIGOLD.NS",
+      "setups": [
+        "oversold"
+      ],
+      "price": 227.2,
+      "close_date": "2026-11-20",
+      "rsi": 27.7,
+      "volume": 1752980
+    },
+    {
+      "symbol": "RRKABEL.NS",
+      "setups": [
+        "oversold"
+      ],
+      "price": 1819.6,
+      "close_date": "2026-11-19",
+      "rsi": 25.9,
+      "volume": 210494
+    },
+    {
+      "symbol": "CRISIL.NS",
+      "setups": [
+        "oversold"
+      ],
+      "price": 4155.0,
+      "close_date": "2026-11-19",
+      "rsi": 29.1,
+      "volume": 86331
+    },
+    {
+      "symbol": "CAPLIPOINT.NS",
+      "setups": [
+        "oversold"
+      ],
+      "price": 2029.1,
+      "close_date": "2026-11-20",
+      "rsi": 27.7,
+      "volume": 165087
+    },
+    {
+      "symbol": "ECLERX.NS",
+      "setups": [
+        "oversold"
+      ],
+      "price": 1468.8,
+      "close_date": "2026-11-19",
+      "rsi": 27.8,
+      "volume": 210055
+    },
+    {
+      "symbol": "NEWGEN.NS",
+      "setups": [
+        "oversold_bounce"
+      ],
+      "price": 414.8,
+      "close_date": "2026-11-19",
+      "rsi": 30.9,
+      "volume": 705385
+    },
+    {
+      "symbol": "JSLL.NS",
+      "setups": [
+        "oversold_bounce"
+      ],
+      "price": 302.85,
+      "close_date": "2026-11-19",
+      "rsi": 32.6,
+      "volume": 910213
+    },
+    {
+      "symbol": "SHANKESH.NS",
+      "setups": [
+        "oversold"
+      ],
+      "price": 79.72,
+      "close_date": "2026-11-19",
+      "rsi": 29.4,
+      "volume": 3219709
+    },
+    {
+      "symbol": "EMIL.NS",
+      "setups": [
+        "oversold_bounce"
+      ],
+      "price": 138.41,
+      "close_date": "2026-11-19",
+      "rsi": 31.5,
+      "volume": 1796599
+    },
+    {
+      "symbol": "LCL.NS",
+      "setups": [
+        "oversold"
+      ],
+      "price": 460.7,
+      "close_date": "2026-11-20",
+      "rsi": 29.4,
+      "volume": 506522
+    },
+    {
+      "symbol": "VISL.NS",
+      "setups": [
+        "oversold"
+      ],
+      "price": 23.88,
+      "close_date": "2026-11-20",
+      "rsi": 29.3,
+      "volume": 9756005
+    },
+    {
+      "symbol": "MAHSEAMLES.NS",
+      "setups": [
+        "oversold"
+      ],
+      "price": 491.65,
+      "close_date": "2026-11-20",
+      "rsi": 27.9,
+      "volume": 315069
+    },
+    {
+      "symbol": "BLUECLOUDS.NS",
+      "setups": [
+        "oversold"
+      ],
+      "price": 15.73,
+      "close_date": "2026-11-19",
+      "rsi": 20.9,
+      "volume": 7386548
+    },
+    {
+      "symbol": "MOTISONS.NS",
+      "setups": [
+        "oversold"
+      ],
+      "price": 12.98,
+      "close_date": "2026-11-20",
+      "rsi": 27.1,
+      "volume": 8516196
+    }
+  ],
+  "note_filter": "Kept only oversold and oversold_bounce hits from the daily scan."
+}

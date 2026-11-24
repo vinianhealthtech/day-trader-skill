@@ -467,9 +467,12 @@ def find_setups(closes):
 
 def scan_daily(data, symbols, now_utc, min_price, min_volume, min_value=0):
     """Pure. data = {SYM: series}. Returns (hits, counts, last_date). Liquid means
-    price >= min_price, volume >= min_volume and price x volume >= min_value."""
-    hits, dates = [], {}
-    counts = {"requested": len(symbols), "fetched": 0, "illiquid": 0, "short": 0, "scanned": 0}
+    price >= min_price, volume >= min_volume and price x volume >= min_value.
+    A chart whose last close is older than the latest session in the data (Yahoo
+    left that day's close null) is stale: counted, listed in counts["stale_symbols"],
+    never scanned on an old price."""
+    hits, dates, ready = [], {}, []
+    counts = {"requested": len(symbols), "fetched": 0, "illiquid": 0, "short": 0, "stale": 0, "scanned": 0}
     for sym in symbols:
         s = data.get(sym)
         if not s:
@@ -488,8 +491,15 @@ def scan_daily(data, symbols, now_utc, min_price, min_volume, min_value=0):
         if len(bars) < MIN_DAILY_BARS:
             counts["short"] += 1
             continue
-        counts["scanned"] += 1
+        ready.append((sym, bars, vol))
+    latest = max(bars[-1][0] for _, bars, _ in ready) if ready else None
+    stale = []
+    for sym, bars, vol in ready:
         d_last = bars[-1][0]
+        if d_last < latest:
+            stale.append(sym)
+            continue
+        counts["scanned"] += 1
         dates[d_last] = dates.get(d_last, 0) + 1
         closes = [c for _, c in bars]
         tags, nums = find_setups(closes)
@@ -499,6 +509,8 @@ def scan_daily(data, symbols, now_utc, min_price, min_volume, min_value=0):
                          "volume": int(vol) if vol is not None else None})
     hits.sort(key=lambda h: (-(h["price"] * (h["volume"] or 0)), h["symbol"]))  # most rupees traded first
     last_date = max(dates, key=lambda d: (dates[d], d)) if dates else None
+    counts["stale"] = len(stale)
+    counts["stale_symbols"] = stale
     counts["hits"] = len(hits)
     return hits, counts, last_date
 
@@ -829,7 +841,7 @@ def cmd_daily(a):
     as_of = ("%s close" % last_date.isoformat()) if last_date else None
     doc = {"created_by": "trader-scanner", "created_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "mode": "daily",
            "as_of": as_of, "universe": len(symbols), "scanned": counts["scanned"], "failed": nfailed,
-           "source": "yahoo",
+           "stale": counts["stale"], "stale_symbols": counts["stale_symbols"], "source": "yahoo",
            "filters": {"min_price": a.min_price, "min_volume": a.min_volume, "min_value": a.min_value},
            "note": NOTE, "hits": hits}
     if a.offline:
@@ -853,6 +865,12 @@ def cmd_daily(a):
                            "{:,}".format(counts["fetched"] - counts["illiquid"]), " and ".join(floor),
                            (", %d had under %d days" % (counts["short"], MIN_DAILY_BARS)) if counts["short"] else "",
                            "{:,}".format(counts["scanned"])))
+    if counts["stale"]:
+        names = counts["stale_symbols"]
+        print("Left out %s stale chart%s: Yahoo has no %s close for %s yet (%s%s). Re-run later to scan them."
+              % ("{:,}".format(len(names)), "" if len(names) == 1 else "s",
+                 last_date.isoformat() if last_date else "latest", "it" if len(names) == 1 else "them",
+                 ", ".join(names[:8]), ", ..." if len(names) > 8 else ""))
     if hits:
         per = [(k, sum(1 for h in hits if k in h["setups"])) for k, _ in SETUPS]
         print("%d chart%s matched a setup: %s." % (len(hits), "" if len(hits) == 1 else "s",

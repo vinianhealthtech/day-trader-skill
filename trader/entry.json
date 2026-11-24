@@ -1,22 +1,22 @@
 {
   "created_by": "trader-entry",
-  "symbol": "RELIANCE.NS",
+  "symbol": "LCL.NS",
   "setup": "orb",
   "side": "buy",
-  "date": "2026-11-19",
+  "date": "2026-11-23",
   "status": "triggered",
-  "time": "1:30 PM",
-  "bar_start": "13:25",
-  "bar_index": 50,
-  "price": 1367.1,
-  "level": 1366.7,
+  "time": "9:50 AM",
+  "bar_start": "09:45",
+  "bar_index": 6,
+  "price": 463.6,
+  "level": 462.7,
   "interval": "5m",
   "opening_range": {
-    "high": 1366.7,
-    "low": 1355.2,
+    "high": 462.7,
+    "low": 455.1,
     "minutes": 15
   },
   "source": "yahoo",
-  "checked_at": "2026-11-19T16:30:11Z",
-  "reason": "the 13:25 bar closed above the range high"
+  "checked_at": "2026-11-23T04:55:11Z",
+  "reason": "the 9:45 bar closed above the range high"
 }
