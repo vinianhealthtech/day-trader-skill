@@ -96,19 +96,19 @@ the file for you.
 cp trader-budget/config.example.json trader/config.json
 ```
 
-**All money values are in rupees**, even though some key names end in
-`_usd` (they kept their names from the US version). A sensible starting
-point for a ₹5 lakh account:
+**All money values are in rupees** (the money keys end in `_inr`). A config
+from an older version with `_usd` key names still loads: those values are
+read as rupees. A sensible starting point for a ₹5 lakh account:
 
 ```json
 {
   "budget": 500000,
   "cash_buffer_pct": 10,
   "max_position_pct": 75,
-  "max_order_usd": 100000,
-  "min_order_usd": 5000,
-  "max_loss_per_trade_usd": 5000,
-  "max_daily_loss_usd": 15000,
+  "max_order_inr": 100000,
+  "min_order_inr": 5000,
+  "max_loss_per_trade_inr": 5000,
+  "max_daily_loss_inr": 15000,
   "max_trades_per_day": 3,
   "max_orders_per_day": 10,
   "min_reward_risk": 1.0,
@@ -156,6 +156,26 @@ SBIN.NS|State Bank of India
 
 Then scan only that list: `scan.py daily --universe trader/my-list.txt`.
 Never call your own file `universe.txt`: `scan.py universe` overwrites it.
+
+**ETFs.** NSE's equity list has no ETFs. Build a separate ETF list once a week:
+
+```bash
+python3 trader-scanner/scan.py universe --etf
+```
+
+It writes `trader/etf-list.txt` (about 330 NSE ETFs: index, sector, gold,
+silver, overseas; liquid, gilt and bond funds left out) and never touches
+`universe.txt`. Scan it like stocks: `scan.py daily --universe trader/etf-list.txt`,
+then `scan.py orb --universe trader/etf-list.txt` after 9:35. Every other skill
+works on an ETF ticker (`NIFTYBEES.NS`) as it does on a stock. Things that differ:
+
+- An index ETF moves far less than a stock. Its opening range is often under
+  0.3 %, so the stop is close and the max order, not the max loss, sets the size.
+- Stick to liquid ETFs (NIFTYBEES, BANKBEES, GOLDBEES, SILVERBEES, JUNIORBEES,
+  CPSEETF). A thin ETF can trade well away from the value of what it holds (its iNAV).
+- Gold, silver and overseas ETFs follow markets that trade overnight and can
+  gap at 9:15.
+- ETFs have no company news: the index, gold or the rupee moves them.
 
 ### 2.5 Keep the computer awake
 
@@ -386,9 +406,9 @@ decided:
 
 | Limit | Shares |
 |---|---|
-| Max loss | `max_loss_per_trade_usd` ÷ risk a share |
+| Max loss | `max_loss_per_trade_inr` ÷ risk a share |
 | Position cap | budget × `max_position_pct` ÷ entry |
-| Max order | `max_order_usd` ÷ entry |
+| Max order | `max_order_inr` ÷ entry |
 | Cash | (budget − cash buffer) ÷ entry |
 
 Worked example with the config above (₹5 lakh, ₹5,000 max loss): entry
@@ -534,6 +554,8 @@ Finds charts that match a rule. A hit is a chart that matched a rule, never
 | Command | What it does |
 |---|---|
 | `scan.py universe` | Rebuild `trader/universe.txt` from NSE's equity list |
+| `scan.py universe --etf` | Build `trader/etf-list.txt`: NSE's ETFs (liquid and debt funds left out) |
+| `scan.py daily --universe trader/etf-list.txt` | Scan the ETFs instead of stocks |
 | `scan.py daily` | Pre-market setups on daily closes |
 | `scan.py daily --universe trader/my-list.txt` | Only your list |
 | `scan.py daily --symbols SBIN.NS,ITC.NS` | Only these |
@@ -636,12 +658,12 @@ to fit more shares.
 | Check | Blocks an entry when |
 |---|---|
 | stop | No stop while `require_stop` is true, or a stop on the wrong side |
-| loss | Shares × (entry − stop) over `max_loss_per_trade_usd` |
+| loss | Shares × (entry − stop) over `max_loss_per_trade_inr` |
 | reward:risk | (target − entry) ÷ (entry − stop) under `min_reward_risk` |
-| daily loss | Today's max losses at the stops, plus this one, over `max_daily_loss_usd` |
+| daily loss | Today's max losses at the stops, plus this one, over `max_daily_loss_inr` |
 | trades | `max_trades_per_day` entries already placed today |
 | window | Before 9:45, after 15:00, or the market is closed |
-| size | Under `min_order_usd` or over `max_order_usd` |
+| size | Under `min_order_inr` or over `max_order_inr` |
 | position | The stock would be over `max_position_pct` of the account |
 | cash | Would leave less than the cash buffer, or need margin |
 | short | Selling more than you hold |
@@ -720,10 +742,10 @@ All amounts are rupees. All times are IST.
 | `budget` | yours | The money this is for. Only money you can afford to lose |
 | `cash_buffer_pct` | 10 | Always keep this % in cash |
 | `max_position_pct` | 75 | Largest single position, % of budget |
-| `max_order_usd` | yours | Largest single order, ₹ |
-| `min_order_usd` | yours | Smallest order worth placing, ₹ |
-| `max_loss_per_trade_usd` | yours | Most one trade may lose if the stop fills at the stop, ₹ |
-| `max_daily_loss_usd` | yours | Total of today's max losses at the stops, ₹ |
+| `max_order_inr` | yours | Largest single order, ₹ |
+| `min_order_inr` | yours | Smallest order worth placing, ₹ |
+| `max_loss_per_trade_inr` | yours | Most one trade may lose if the stop fills at the stop, ₹ |
+| `max_daily_loss_inr` | yours | Total of today's max losses at the stops, ₹ |
 | `max_trades_per_day` | 3 | New entries per day |
 | `max_orders_per_day` | 10 | All orders per day |
 | `min_reward_risk` | 1.0 | Target distance ÷ stop distance must be at least this |

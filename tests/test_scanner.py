@@ -17,6 +17,7 @@ WALL = os.path.join(SDIR, "wall5m-2026-10-19.json.gz")       # 234 real 5-min ch
 DAILY = os.path.join(SDIR, "daily-spark-2026-10-19.json")    # 19 real daily charts as one spark answer
 LIVE = os.path.join(SDIR, "spark-3mo-live-2026-10-21.json")  # a real 20-symbol spark answer
 NSEDIR = os.path.join(SDIR, "nse")                           # NSE EQUITY_L.csv of Nov 20 2026, trimmed
+ETFDIR = os.path.join(SDIR, "etf")                           # Groww instrument.csv of Nov 25 2026, trimmed
 SPARK5 = os.path.join(SDIR, "spark-5m-live-2026-10-21-0946.json")  # real, fetched 9:46:47 AM IST Oct 21
 TSLA5 = os.path.join(SDIR, "TSLA-5m-live-2026-10-21-0946.json")    # real v8, fetched with it
 DT = datetime.datetime
@@ -82,6 +83,45 @@ class Universe(unittest.TestCase):
         with self.assertRaises(scan.ScanError):
             scan.parse_equity_list("")
         self.assertEqual(len(scan.parse_equity_list("\ufeff" + self.text + "\n\n")), 15)   # a BOM, blank lines
+
+
+class EtfUniverse(unittest.TestCase):
+    def setUp(self):
+        with open(os.path.join(ETFDIR, scan.ETF_FILE), encoding="utf-8") as fh:
+            self.text = fh.read()
+
+    def test_the_kept_list(self):
+        # an ETF is a fund unit (ISIN INF...); RELIANCE (INE...) and the option line are not ETF rows at all
+        kept, counts = scan.build_etf_universe(self.text)
+        self.assertEqual([s for s, _ in kept], ["BANKBEES.NS", "CPSEETF.NS", "GOLDBEES.NS", "NIFTYBEES.NS"])
+        self.assertEqual(counts, {"rows": 8, "keep": 4, "liquid or debt fund": 3, "series MF": 1})
+        self.assertEqual(dict(kept)["GOLDBEES.NS"], "Nippon India ETF Gold BeES")
+
+    def test_liquid_and_debt_funds_are_left_out(self):
+        for name in ("LIQUIDBEES", "GILT5YBEES", "BBETF0432", "SBI10YGILT", "CASHIETF", "GSEC10IETF", "MOGSEC"):
+            self.assertTrue(scan.ETF_DEBT.search(name), name)
+        for name in ("NIFTYBEES", "BANKCASE", "GOLDBEES", "CPSEETF", "MON100"):
+            self.assertFalse(scan.ETF_DEBT.search(name), name)   # BANKCASE is a bank index ETF, not cash
+
+    def test_not_the_instrument_list(self):
+        with self.assertRaises(scan.ScanError):
+            scan.build_etf_universe("<html>maintenance</html>")
+
+    def test_cli_writes_the_etf_list_not_the_stock_list(self):
+        with tempfile.TemporaryDirectory() as d:
+            cwd = os.getcwd()
+            os.chdir(d)
+            try:
+                buf = io.StringIO()
+                with redirect_stdout(buf):
+                    code = scan.main(["universe", "--etf", "--offline", ETFDIR])
+                self.assertEqual(code, 0)
+                self.assertFalse(os.path.exists(scan.DEFAULT_UNIVERSE))
+                with open(scan.DEFAULT_ETF_LIST) as fh:
+                    self.assertEqual(fh.read().splitlines()[0], "BANKBEES.NS|Nippon India ETF Bank BeES")
+            finally:
+                os.chdir(cwd)
+        self.assertIn("Kept 4 NSE ETFs in the EQ series", buf.getvalue())
 
 
 class Time(unittest.TestCase):
@@ -258,7 +298,7 @@ class Daily(unittest.TestCase):
         # meta is Yahoo's as of 10:50 AM Monday, so the volume is the day's so far
         hits, counts, _ = scan.scan_daily(self.data, self.syms, scan.parse_now("2026-10-19 10:50"), 5, 1000000)
         self.assertEqual(sorted(h["symbol"] for h in hits), ["BAC", "CCL", "F", "JPM", "KO", "RIVN", "XOM"])
-        self.assertEqual(counts["illiquid"], 8)     # PLUG under $5; BLK, CI, HD, RCL, GE, MS, PNC under 1M so far
+        self.assertEqual(counts["illiquid"], 8)     # PLUG under ₹5; BLK, CI, HD, RCL, GE, MS, PNC under 1M so far
         self.assertEqual(counts["scanned"], 11)
 
     def test_traded_value_floor(self):
@@ -336,7 +376,7 @@ class Orb(unittest.TestCase):
 
     def test_price_floor(self):
         hits, counts, _ = self.scan_at("2026-10-19 10:00", min_price=5)
-        self.assertEqual(len(hits), 41)                    # AMC at $2.97 drops out
+        self.assertEqual(len(hits), 41)                    # AMC at ₹2.97 drops out
         self.assertEqual(counts["illiquid"], 9)
         self.assertNotIn("AMC", [h["symbol"] for h in hits])
 
@@ -457,7 +497,7 @@ class LiveFiveMinute(unittest.TestCase):
         self.assertEqual(hits, [{"symbol": "TSLA", "setups": ["orb"], "price": 370.58, "at": "9:45 AM",
                                  "bar_start": "09:40", "bar_index": 5, "or_high": 370.49, "or_low": 363.64,
                                  "pct_over": 0.03}])
-        self.assertEqual(counts["illiquid"], 1)            # AMC under the $5 floor
+        self.assertEqual(counts["illiquid"], 1)            # AMC under the ₹5 floor
 
     def test_stage_two_cap_takes_the_most_traded(self):
         data, _ = scan.load_offline(WALL)
@@ -470,7 +510,7 @@ class LiveFiveMinute(unittest.TestCase):
         day, cut = D(2026, 10, 19), DT(2026, 10, 19, 10, 0)
         hits, counts, _ = scan.scan_orb(spark_like, sorted(data), day, cut, 15, 0, 0, confirm, max_confirm=10)
         self.assertEqual((counts["confirmed"], counts["unconfirmed"]), (10, counts["candidates"] - 10))
-        self.assertIn("TSLA", asked)                       # the most dollars traded by 10:00
+        self.assertIn("TSLA", asked)                       # the most rupees traded by 10:00
         self.assertLessEqual(len(hits), 10)
         hits_all, _, _ = scan.scan_orb(spark_like, sorted(data), day, cut, 15, 0, 0, confirm, max_confirm=0)
         self.assertEqual(len(hits_all), 42)

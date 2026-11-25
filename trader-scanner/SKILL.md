@@ -28,6 +28,8 @@ the scanner does not change that. It only saves you from flipping through
 
 ```bash
 python3 "${CLAUDE_SKILL_DIR}/scan.py" universe                       # -> trader/universe.txt
+python3 "${CLAUDE_SKILL_DIR}/scan.py" universe --etf                 # -> trader/etf-list.txt (NSE ETFs)
+python3 "${CLAUDE_SKILL_DIR}/scan.py" daily --universe trader/etf-list.txt   # scan the ETFs
 python3 "${CLAUDE_SKILL_DIR}/scan.py" daily                          # before the open -> trader/watchlist.json
 python3 "${CLAUDE_SKILL_DIR}/scan.py" daily --symbols TSLA,NVDA,AMD  # or --watchlist FILE, --limit 200
 python3 "${CLAUDE_SKILL_DIR}/scan.py" orb                            # after 9:35 AM IST -> trader/watchlist.json
@@ -66,6 +68,27 @@ Nov 20 2026 file this keeps 2,407 of 2,631 rows (191 BE and 33 BZ left out).
 NSE's CDN refuses a user agent that holds a URL, so this one request goes out
 without the project link. `universe` overwrites `trader/universe.txt`: keep a
 hand-made list in another file and pass it with `--universe` or `--symbols`.
+
+## ETFs
+
+NSE's equity list holds no ETFs, and NSE publishes no plain ETF file.
+`universe --etf` reads Groww's public instrument list
+(growwapi-assets.groww.in/instruments/instrument.csv, about 22 MB, no key)
+and keeps an NSE cash line when:
+
+1. Its ISIN starts INF: an ETF is a mutual fund unit (a company's ISIN starts INE).
+2. Its series is EQ (the MF series is mutual fund units, not ETFs).
+3. It is not a liquid or debt fund (LIQUID, CASH, GILT, G-SEC, SDL, BOND,
+   Bharat Bond BBETF...): cash parked in a fund barely moves, so no setup on
+   it means anything.
+
+On the Nov 25 2026 file this keeps 330 of 414 ETF lines (55 MF series, 29
+liquid or debt). It writes `trader/etf-list.txt`, never `universe.txt`. Then
+`daily --universe trader/etf-list.txt` and `orb --universe trader/etf-list.txt`
+scan them like stocks. An index ETF moves less than a stock: its opening range
+is often under 0.3 %, so its stop is close and the max order, not the max loss,
+usually sets the size. Gold, silver and overseas ETFs follow markets that trade
+overnight and can gap at 9:15. ETFs have no company news.
 
 ## The daily scan (before the open)
 
@@ -159,13 +182,13 @@ moved onto the 9:15 IST session):
 python3 scan.py orb --offline wall5m-2026-10-19.json.gz --now "2026-10-19 10:00" --min-price 0
 Fetched 233 of 234 charts (1 failed or had no data); 231 usable; 95 candidates, 95 confirmed with real highs and lows.
 42 of 231 charts closed above their opening-range high by 10:00 AM:
-   9:35 AM  AMC         $2.97  range 2.90 to 2.96  +0.50% over
+   9:35 AM  AMC         ₹2.97  range 2.90 to 2.96  +0.50% over
   ...
-  10:00 AM  TSLA      $364.18  range 354.47 to 362.18  +0.55% over
+  10:00 AM  TSLA      ₹364.18  range 354.47 to 362.18  +0.55% over
 ```
 
-The reel's wall had no price floor (AMC at $2.97 is one of the 42), hence
-`--min-price 0`; with the default $5 floor it is 41. TSLA's range is the 9:15
+The reel's wall had no price floor (AMC at ₹2.97 is one of the 42), hence
+`--min-price 0`; with the default ₹5 floor it is 41. TSLA's range is the 9:15
 to 9:25 bars, high 362.18, low 354.47; the 9:55 bar closed at 364.18, 0.55 %
 over the high, at 10:00 AM. The user picks TSLA and Claude hands it to
 `/trader-news TSLA`, then `/trader-entry TSLA`. The reel's wall is US charts

@@ -10,6 +10,7 @@ from _load import load, ROOT, FIX
 
 check = load("trader-risk", "check")
 ticket = load("trader-broker", "ticket")
+budget = load("trader-budget", "size")
 
 CFG_PATH = os.path.join(ROOT, "trader-budget", "config.example.json")
 TSLA_PATH = os.path.join(FIX, "trader-risk", "orders-tsla.json")
@@ -20,9 +21,9 @@ V1_TODAY = "2026-10-13"
 PRICES = {"AAPL": 341.27, "AXP": 309.84, "GOOGL": 353.78, "KO": 90.11, "BAC": 53.96}
 QUOTE_TIME = datetime.datetime(2026, 10, 19, 5, 7, 13)   # Yahoo's TSLA quote 366.475, 10:37:13 IST
 # v1's rules with every day-trade check switched off: the long-term checks still hold
-V1 = {"budget": 5000, "cash_buffer_pct": 10, "max_position_pct": 25, "max_order_usd": 2000, "min_order_usd": 5,
+V1 = {"budget": 5000, "cash_buffer_pct": 10, "max_position_pct": 25, "max_order_inr": 2000, "min_order_inr": 5,
       "max_orders_per_day": 10, "require_stop": False, "no_entries_before": None, "no_entries_after": None,
-      "max_trades_per_day": 0, "max_daily_loss_usd": 0, "max_loss_per_trade_usd": 0, "min_reward_risk": 0}
+      "max_trades_per_day": 0, "max_daily_loss_inr": 0, "max_loss_per_trade_inr": 0, "min_reward_risk": 0}
 
 
 def at(text):
@@ -95,7 +96,7 @@ class TheReel(unittest.TestCase):
         self.assertEqual(r["warnings"], [])
         self.assertEqual((r["kind"], r["entry_ref"], r["stop"], r["target"]), ("entry", 364.18, 358.32, 370.04))
         self.assertEqual((r["risk_per_share"], r["max_loss"], r["reward_risk"]), (5.86, 46.88, 1.0))
-        self.assertEqual(r["value_usd"], 2913.44)
+        self.assertEqual(r["value_inr"], 2913.44)
         self.assertEqual(res["cash_after"], 2086.56)
         self.assertEqual(res["date"], TODAY)
         self.assertIs(res["paper"], True)
@@ -105,6 +106,18 @@ class TheReel(unittest.TestCase):
         self.assertEqual(verdicts(res), ["BLOCK"])
         self.assertEqual(res["results"][0]["reasons"],
                          ["loss: 9 shares x 5.86 risk a share = ₹52.74 at the stop, over your ₹50 max loss per trade"])
+
+    def test_an_old_config_with_usd_keys_still_holds(self):
+        # before the rupee rename the money limits were *_usd: they must be read, not fall back to DEFAULTS
+        old = {(k[:-4] + "_usd" if k.endswith("_inr") else k): v for k, v in cfg().items()}
+        old["max_loss_per_trade_usd"] = 40
+        res = check.check([tsla()], old, now=at(NOW))
+        self.assertEqual(res["results"][0]["reasons"],
+                         ["loss: 8 shares x 5.86 risk a share = ₹46.88 at the stop, over your ₹40 max loss per trade"])
+        with open(os.path.join(FIX, "trader-budget", "plan-tsla.json")) as fh:
+            plan = json.load(fh)
+        sized = budget.size_trade(plan, {"budget": 5000, "max_loss_per_trade_usd": 40}, today=TODAY)
+        self.assertEqual((sized["qty"], sized["bound_by"]), (6, "max loss"))   # floor(40 / 5.86); 50 gives 8
 
     def test_fingerprint_is_shared_with_the_broker(self):
         o = tsla()
@@ -309,7 +322,7 @@ class Exits(unittest.TestCase):
         full = {"orders": [placed("TSLA"), placed("AMD"), placed("NVDA")] +
                           [placed("T%d" % i, max_loss=1) for i in range(6)] +
                           [placed("TSLA", side="sell", kind="exit", max_loss=None)]}
-        c = cfg(blocked=["TSLA"], max_order_usd=100, max_daily_loss_usd=50)
+        c = cfg(blocked=["TSLA"], max_order_inr=100, max_daily_loss_inr=50)
         res = check.check([self.SELL], c, portfolio=self.PF, state=full, now=at("2026-10-19 15:28"))
         r = res["results"][0]
         self.assertEqual((r["verdict"], r["kind"]), ("PASS", "exit"), r["reasons"])
@@ -354,7 +367,7 @@ class V1Checks(unittest.TestCase):
         res = check.check(v1_orders(), v1(), today=V1_TODAY)
         self.assertEqual(verdicts(res), ["PASS"] * 5)
         self.assertEqual(res["cash_after"], 500)
-        self.assertEqual(res["results"][0]["value_usd"], 1250)
+        self.assertEqual(res["results"][0]["value_inr"], 1250)
         self.assertEqual(res["results"][0]["amount"], "₹1,250")
 
     def test_a_sixth_buy_is_blocked_three_ways(self):
@@ -414,7 +427,7 @@ class V1Checks(unittest.TestCase):
         q["symbol"] = "KO"
         r = self.one(q)
         self.assertEqual(r["verdict"], "PASS")
-        self.assertAlmostEqual(r["value_usd"], 180.22)
+        self.assertAlmostEqual(r["value_inr"], 180.22)
 
     def test_margin(self):
         r = check.check([buy("KO", 1500)], v1(cash_buffer_pct=0, max_position_pct=100),

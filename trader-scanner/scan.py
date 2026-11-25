@@ -13,6 +13,10 @@ universe  Downloads NSE's equity list (EQUITY_L.csv from nsearchives.nseindia.co
           are trade-for-trade (every trade is delivered) and are left out, and
           so is a symbol that is not 1 to 20 letters, digits, & or -. Each is
           written as its Yahoo ticker, SYMBOL.NS|Name of company.
+          --etf builds trader/etf-list.txt instead: NSE's ETFs from Groww's
+          public instrument list (NSE publishes no plain ETF file), picked by
+          ISIN (a fund unit's starts INF), EQ series only, liquid and debt
+          funds left out. Scan it with --universe trader/etf-list.txt.
 
 daily     Pre-market scan of daily CLOSES (Yahoo spark: 20 symbols a request,
           3 months of 1-day bars, closes only). Liquidity from the spark meta:
@@ -77,6 +81,14 @@ YAHOO_HOSTS = ("https://query2.finance.yahoo.com", "https://query1.finance.yahoo
 NSE_FILE = "EQUITY_L.csv"
 NSE_URL = "https://nsearchives.nseindia.com/content/equities/" + NSE_FILE
 NSE_UA = "Mozilla/5.0 (compatible; day-trader-skill/2.0)"  # NSE's CDN drops a user agent that holds a URL
+# NSE publishes no plain ETF file; Groww's public instrument list carries every NSE line with its ISIN.
+# An ETF is a mutual fund unit, so its ISIN starts INF (a company's starts INE).
+ETF_FILE = "instrument.csv"
+ETF_URL = "https://growwapi-assets.groww.in/instruments/" + ETF_FILE
+ETF_COLUMNS = ("exchange", "segment", "series", "isin", "trading_symbol")
+# cash parked in a fund barely moves all day: no setup on it means anything
+ETF_DEBT = re.compile(r"LIQUID|LIQID|OVERNIGHT|MONEY ?MARKET|CASH|GILT|G-?SEC|SDL|BOND|1D ?RATE|^BBETF")
+DEFAULT_ETF_LIST = "trader/etf-list.txt"
 MIN_VALUE = 1e8     # daily liquidity floor: Rs 10 crore traded in the last session
 SPARK_MAX = 20      # Yahoo's spark answers 400 above 20 symbols
 PAUSE = 0.3         # seconds between requests: be polite to free endpoints
@@ -403,6 +415,34 @@ def build_universe(text):
         counts[why] = counts.get(why, 0) + 1
         if why == "keep":
             kept[r["SYMBOL"] + ".NS"] = " ".join(r.get("NAME OF COMPANY", "").split())
+    return sorted(kept.items()), counts
+
+
+def build_etf_universe(text):
+    """Groww's instrument.csv text -> (kept [(SYM.NS, name)], counts) for NSE's ETFs:
+    cash segment, ISIN INF..., EQ series (MF is the mutual fund series), not a liquid
+    or debt fund, a plain ticker. Counts cover the ETF rows only."""
+    rows = csv.DictReader(io.StringIO(text.lstrip("﻿")))
+    if not set(ETF_COLUMNS) <= set(rows.fieldnames or []):
+        raise ScanError("not Groww's instrument list (%s): header %s"
+                        % (ETF_FILE, ",".join(rows.fieldnames or [])[:60]))
+    kept, counts = {}, {"rows": 0}
+    for r in rows:
+        if r["exchange"] != "NSE" or r["segment"] != "CASH" or not r["isin"].startswith("INF"):
+            continue
+        counts["rows"] += 1
+        sym = r["trading_symbol"].strip()
+        name = " ".join((r.get("name") or "").split()) or sym
+        if r["series"] != "EQ":
+            why = "series %s" % (r["series"] or "blank")
+        elif ETF_DEBT.search((sym + " " + name).upper()):
+            why = "liquid or debt fund"
+        elif not NSE_TICKER.match(sym):
+            why = "not a plain ticker"
+        else:
+            why = "keep"
+            kept[sym + ".NS"] = name
+        counts[why] = counts.get(why, 0) + 1
     return sorted(kept.items()), counts
 
 
@@ -787,20 +827,23 @@ def rupees(x):
 
 def cmd_universe(a):
     t0 = time.time()
+    fname, url, ua, host = (ETF_FILE, ETF_URL, UA, "groww.in") if a.etf else (NSE_FILE, NSE_URL, NSE_UA, "nseindia.com")
+    if a.etf and a.out == DEFAULT_UNIVERSE:
+        a.out = DEFAULT_ETF_LIST  # never overwrite the stock list with ETFs
     if a.offline:
-        p = os.path.join(a.offline, NSE_FILE) if os.path.isdir(a.offline) else a.offline
+        p = os.path.join(a.offline, fname) if os.path.isdir(a.offline) else a.offline
         if not os.path.exists(p):
-            raise ScanError("no %s at %s" % (NSE_FILE, a.offline))
+            raise ScanError("no %s at %s" % (fname, a.offline))
         with open(p, encoding="utf-8", errors="replace") as fh:
             text = fh.read()
     else:
         try:
-            text = http_get(NSE_URL, timeout=60, ua=NSE_UA)
+            text = http_get(url, timeout=120, ua=ua)
         except urllib.error.HTTPError as e:
-            raise ScanError("nseindia.com answered HTTP %d for %s" % (e.code, NSE_FILE))
+            raise ScanError("%s answered HTTP %d for %s" % (host, e.code, fname))
         except (urllib.error.URLError, OSError) as e:
-            raise ScanError("could not reach nseindia.com: %s" % getattr(e, "reason", e))
-    kept, counts = build_universe(text)
+            raise ScanError("could not reach %s: %s" % (host, getattr(e, "reason", e)))
+    kept, counts = (build_etf_universe if a.etf else build_universe)(text)
     if not a.no_write:
         d = os.path.dirname(a.out)
         if d:
@@ -814,8 +857,12 @@ def cmd_universe(a):
                           "dropped": dropped, "out": None if a.no_write else a.out,
                           "seconds": round(time.time() - t0, 1)}, indent=2))
     else:
-        print("NSE equity list (%s): %s rows." % (NSE_FILE, "{:,}".format(counts.get("rows", 0))))
-        print("Kept %s NSE stocks in the EQ series (the ones you can day trade)." % "{:,}".format(len(kept)))
+        if a.etf:
+            print("Groww instrument list (%s): %s NSE ETF lines (ISIN INF...)." % (ETF_FILE, "{:,}".format(counts.get("rows", 0))))
+            print("Kept %s NSE ETFs in the EQ series, liquid and debt funds left out." % "{:,}".format(len(kept)))
+        else:
+            print("NSE equity list (%s): %s rows." % (NSE_FILE, "{:,}".format(counts.get("rows", 0))))
+            print("Kept %s NSE stocks in the EQ series (the ones you can day trade)." % "{:,}".format(len(kept)))
         if dropped:
             print("Dropped: " + ", ".join("%s %s" % ("{:,}".format(v), k)
                                           for k, v in sorted(dropped.items(), key=lambda kv: -kv[1])) + ".")
@@ -987,8 +1034,10 @@ def main(argv=None):
     sub = ap.add_subparsers(dest="cmd")
 
     p = sub.add_parser("universe", help="download NSE's equity list -> trader/universe.txt")
-    p.add_argument("--out", default=DEFAULT_UNIVERSE)
-    p.add_argument("--offline", metavar="PATH", help="a saved EQUITY_L.csv, or a folder holding one")
+    p.add_argument("--out", default=DEFAULT_UNIVERSE, help="default %s (%s with --etf)" % (DEFAULT_UNIVERSE, DEFAULT_ETF_LIST))
+    p.add_argument("--etf", action="store_true",
+                   help="NSE's ETFs instead of stocks, from Groww's public instrument list -> %s" % DEFAULT_ETF_LIST)
+    p.add_argument("--offline", metavar="PATH", help="a saved EQUITY_L.csv (or instrument.csv with --etf), or a folder holding one")
     p.add_argument("--no-write", action="store_true")
     p.add_argument("--json", action="store_true")
 
