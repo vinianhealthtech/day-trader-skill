@@ -1,0 +1,28 @@
+{
+  "created_by": "trader-exit",
+  "symbol": "UJJIVANSFB.NS",
+  "side": "buy",
+  "date": "2026-11-25",
+  "setup": "orb",
+  "entry": 62.2,
+  "entry_time": null,
+  "entry_bar": 5,
+  "interval": "5m",
+  "opening_range": {
+    "high": 62.05,
+    "low": 61.02,
+    "minutes": 15
+  },
+  "stop": 61.53,
+  "stop_rule": "or_mid",
+  "stop_label": "opening-range midpoint",
+  "target": 63.54,
+  "target_r": 2.0,
+  "target_label": "2R (two times the risk)",
+  "risk_per_share": 0.67,
+  "reward_risk": 2.0,
+  "flat_by": "15:15",
+  "stop_detail": "(\u20b962.05 + \u20b961.02) / 2 = \u20b961.535, rounded down",
+  "created_at": "2026-11-25T04:25:32Z",
+  "note": "A stop is a plan, not a guarantee: a gap or a fast market can fill past it."
+}

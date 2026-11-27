@@ -1,22 +1,22 @@
 {
   "created_by": "trader-entry",
-  "symbol": "LCL.NS",
+  "symbol": "SHIPROCKET.NS",
   "setup": "orb",
   "side": "buy",
-  "date": "2026-11-23",
+  "date": "2026-11-26",
   "status": "triggered",
-  "time": "9:50 AM",
-  "bar_start": "09:45",
-  "bar_index": 6,
-  "price": 463.6,
-  "level": 462.7,
+  "time": "9:45 AM",
+  "bar_start": "09:40",
+  "bar_index": 5,
+  "price": 105.4,
+  "level": 104.4,
   "interval": "5m",
   "opening_range": {
-    "high": 462.7,
-    "low": 455.1,
+    "high": 104.4,
+    "low": 102.57,
     "minutes": 15
   },
   "source": "yahoo",
-  "checked_at": "2026-11-23T04:55:11Z",
-  "reason": "the 9:45 bar closed above the range high"
+  "checked_at": "2026-11-26T04:25:56Z",
+  "reason": "the 9:40 bar closed above the range high"
 }

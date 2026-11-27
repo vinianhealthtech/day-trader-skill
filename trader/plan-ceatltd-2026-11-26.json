@@ -1,0 +1,28 @@
+{
+  "created_by": "trader-exit",
+  "symbol": "CEATLTD.NS",
+  "side": "buy",
+  "date": "2026-11-26",
+  "setup": "orb",
+  "entry": 3666.0,
+  "entry_time": "9:45 AM",
+  "entry_bar": 5,
+  "interval": "5m",
+  "opening_range": {
+    "high": 3592.0,
+    "low": 3521.0,
+    "minutes": 15
+  },
+  "stop": 3556.5,
+  "stop_rule": "or_mid",
+  "stop_label": "opening-range midpoint",
+  "target": 3885.0,
+  "target_r": 2.0,
+  "target_label": "2R (two times the risk)",
+  "risk_per_share": 109.5,
+  "reward_risk": 2.0,
+  "flat_by": "15:15",
+  "stop_detail": "(\u20b93,592.00 + \u20b93,521.00) / 2 = \u20b93556.5",
+  "created_at": "2026-11-26T04:21:26Z",
+  "note": "A stop is a plan, not a guarantee: a gap or a fast market can fill past it."
+}

@@ -1,0 +1,28 @@
+{
+  "created_by": "trader-exit",
+  "symbol": "HDFCLIFE.NS",
+  "side": "buy",
+  "date": "2026-11-25",
+  "setup": "orb",
+  "entry": 604.0,
+  "entry_time": null,
+  "entry_bar": 5,
+  "interval": "5m",
+  "opening_range": {
+    "high": 596.8,
+    "low": 590.3,
+    "minutes": 15
+  },
+  "stop": 593.55,
+  "stop_rule": "or_mid",
+  "stop_label": "opening-range midpoint",
+  "target": 624.9,
+  "target_r": 2.0,
+  "target_label": "2R (two times the risk)",
+  "risk_per_share": 10.45,
+  "reward_risk": 2.0,
+  "flat_by": "15:15",
+  "stop_detail": "(\u20b9596.80 + \u20b9590.30) / 2 = \u20b9593.55",
+  "created_at": "2026-11-25T04:25:31Z",
+  "note": "A stop is a plan, not a guarantee: a gap or a fast market can fill past it."
+}

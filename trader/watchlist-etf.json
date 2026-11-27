@@ -1,0 +1,202 @@
+{
+  "created_by": "trader-scanner",
+  "created_at": "2026-11-25T04:38:37Z",
+  "mode": "daily",
+  "as_of": "2026-11-23 close",
+  "universe": 330,
+  "scanned": 20,
+  "failed": 1,
+  "stale": 0,
+  "stale_symbols": [],
+  "source": "yahoo",
+  "filters": {
+    "min_price": 5.0,
+    "min_volume": 0,
+    "min_value": 100000000.0
+  },
+  "note": "A scan is a list of charts that match a rule, not a list of stocks to buy.",
+  "hits": [
+    {
+      "symbol": "SILVERBEES.NS",
+      "setups": [
+        "oversold"
+      ],
+      "price": 146.38,
+      "close_date": "2026-11-23",
+      "rsi": 18.6,
+      "volume": 32676052
+    },
+    {
+      "symbol": "GOLDBEES.NS",
+      "setups": [
+        "oversold",
+        "oversold_bounce"
+      ],
+      "price": 103.05,
+      "close_date": "2026-11-23",
+      "rsi": 22.9,
+      "volume": 24043034
+    },
+    {
+      "symbol": "SILVERIETF.NS",
+      "setups": [
+        "oversold"
+      ],
+      "price": 152.14,
+      "close_date": "2026-11-23",
+      "rsi": 17.9,
+      "volume": 5754773
+    },
+    {
+      "symbol": "GOLDIETF.NS",
+      "setups": [
+        "oversold",
+        "oversold_bounce"
+      ],
+      "price": 106.69,
+      "close_date": "2026-11-23",
+      "rsi": 25.2,
+      "volume": 6083915
+    },
+    {
+      "symbol": "TATAGOLD.NS",
+      "setups": [
+        "oversold",
+        "oversold_bounce"
+      ],
+      "price": 12.11,
+      "close_date": "2026-11-23",
+      "rsi": 22.1,
+      "volume": 42589780
+    },
+    {
+      "symbol": "TATSILV.NS",
+      "setups": [
+        "oversold",
+        "oversold_bounce"
+      ],
+      "price": 14.9,
+      "close_date": "2026-11-23",
+      "rsi": 19.3,
+      "volume": 32894298
+    },
+    {
+      "symbol": "HDFCSILVER.NS",
+      "setups": [
+        "oversold",
+        "oversold_bounce"
+      ],
+      "price": 146.04,
+      "close_date": "2026-11-23",
+      "rsi": 19.8,
+      "volume": 2600002
+    },
+    {
+      "symbol": "BANKBEES.NS",
+      "setups": [
+        "bull_flag"
+      ],
+      "price": 649.6,
+      "close_date": "2026-11-23",
+      "rsi": 67.8,
+      "volume": 498276
+    },
+    {
+      "symbol": "SBISILVER.NS",
+      "setups": [
+        "oversold",
+        "oversold_bounce"
+      ],
+      "price": 149.47,
+      "close_date": "2026-11-23",
+      "rsi": 18.7,
+      "volume": 1991448
+    },
+    {
+      "symbol": "GOLD1.NS",
+      "setups": [
+        "oversold",
+        "oversold_bounce"
+      ],
+      "price": 104.0,
+      "close_date": "2026-11-23",
+      "rsi": 25.0,
+      "volume": 2514661
+    },
+    {
+      "symbol": "SILVER.NS",
+      "setups": [
+        "oversold"
+      ],
+      "price": 152.65,
+      "close_date": "2026-11-23",
+      "rsi": 18.2,
+      "volume": 1644402
+    },
+    {
+      "symbol": "HDFCGOLD.NS",
+      "setups": [
+        "oversold",
+        "oversold_bounce"
+      ],
+      "price": 106.19,
+      "close_date": "2026-11-23",
+      "rsi": 23.4,
+      "volume": 1921896
+    },
+    {
+      "symbol": "SILVERCASE.NS",
+      "setups": [
+        "oversold",
+        "oversold_bounce"
+      ],
+      "price": 15.39,
+      "close_date": "2026-11-23",
+      "rsi": 18.1,
+      "volume": 10698858
+    },
+    {
+      "symbol": "SILVER1.NS",
+      "setups": [
+        "oversold",
+        "oversold_bounce"
+      ],
+      "price": 14.81,
+      "close_date": "2026-11-23",
+      "rsi": 19.4,
+      "volume": 9363431
+    },
+    {
+      "symbol": "GOLDCASE.NS",
+      "setups": [
+        "oversold",
+        "oversold_bounce"
+      ],
+      "price": 19.59,
+      "close_date": "2026-11-23",
+      "rsi": 23.9,
+      "volume": 6695451
+    },
+    {
+      "symbol": "GOLDETF.NS",
+      "setups": [
+        "oversold",
+        "oversold_bounce"
+      ],
+      "price": 121.11,
+      "close_date": "2026-11-23",
+      "rsi": 20.8,
+      "volume": 1008159
+    },
+    {
+      "symbol": "SILVERBETA.NS",
+      "setups": [
+        "oversold"
+      ],
+      "price": 147.46,
+      "close_date": "2026-11-23",
+      "rsi": 18.4,
+      "volume": 752857
+    }
+  ]
+}

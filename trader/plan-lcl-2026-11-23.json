@@ -1,0 +1,28 @@
+{
+  "created_by": "trader-exit",
+  "symbol": "LCL.NS",
+  "side": "buy",
+  "date": "2026-11-23",
+  "setup": "orb",
+  "entry": 465.75,
+  "entry_time": null,
+  "entry_bar": null,
+  "interval": "5m",
+  "opening_range": {
+    "high": 462.7,
+    "low": 455.1,
+    "minutes": 15
+  },
+  "stop": 458.9,
+  "stop_rule": "or_mid",
+  "stop_label": "opening-range midpoint",
+  "target": 479.45,
+  "target_r": 2.0,
+  "target_label": "2R (two times the risk)",
+  "risk_per_share": 6.85,
+  "reward_risk": 2.0,
+  "flat_by": "15:15",
+  "stop_detail": "(\u20b9462.70 + \u20b9455.10) / 2 = \u20b9458.9",
+  "created_at": "2026-11-23T04:55:49Z",
+  "note": "A stop is a plan, not a guarantee: a gap or a fast market can fill past it."
+}

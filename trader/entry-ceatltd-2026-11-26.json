@@ -1,0 +1,22 @@
+{
+  "created_by": "trader-entry",
+  "symbol": "CEATLTD.NS",
+  "setup": "orb",
+  "side": "buy",
+  "date": "2026-11-26",
+  "status": "triggered",
+  "time": "9:45 AM",
+  "bar_start": "09:40",
+  "bar_index": 5,
+  "price": 3666.0,
+  "level": 3592.0,
+  "interval": "5m",
+  "opening_range": {
+    "high": 3592.0,
+    "low": 3521.0,
+    "minutes": 15
+  },
+  "source": "yahoo",
+  "checked_at": "2026-11-26T04:21:21Z",
+  "reason": "the 9:40 bar closed above the range high"
+}

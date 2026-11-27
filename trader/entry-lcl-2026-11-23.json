@@ -1,0 +1,22 @@
+{
+  "created_by": "trader-entry",
+  "symbol": "LCL.NS",
+  "setup": "orb",
+  "side": "buy",
+  "date": "2026-11-23",
+  "status": "triggered",
+  "time": "9:50 AM",
+  "bar_start": "09:45",
+  "bar_index": 6,
+  "price": 463.6,
+  "level": 462.7,
+  "interval": "5m",
+  "opening_range": {
+    "high": 462.7,
+    "low": 455.1,
+    "minutes": 15
+  },
+  "source": "yahoo",
+  "checked_at": "2026-11-23T04:55:11Z",
+  "reason": "the 9:45 bar closed above the range high"
+}

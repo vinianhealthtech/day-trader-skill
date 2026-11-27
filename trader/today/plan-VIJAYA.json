@@ -1,0 +1,28 @@
+{
+  "created_by": "trader-exit",
+  "symbol": "VIJAYA.NS",
+  "side": "buy",
+  "date": "2026-11-25",
+  "setup": "orb",
+  "entry": 1635.2,
+  "entry_time": null,
+  "entry_bar": 5,
+  "interval": "5m",
+  "opening_range": {
+    "high": 1614.6,
+    "low": 1596.0,
+    "minutes": 15
+  },
+  "stop": 1605.3,
+  "stop_rule": "or_mid",
+  "stop_label": "opening-range midpoint",
+  "target": 1695.0,
+  "target_r": 2.0,
+  "target_label": "2R (two times the risk)",
+  "risk_per_share": 29.9,
+  "reward_risk": 2.0,
+  "flat_by": "15:15",
+  "stop_detail": "(\u20b91,614.60 + \u20b91,596.00) / 2 = \u20b91605.3",
+  "created_at": "2026-11-25T04:25:32Z",
+  "note": "A stop is a plan, not a guarantee: a gap or a fast market can fill past it."
+}

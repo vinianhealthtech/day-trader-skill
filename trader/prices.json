@@ -1,9 +1,13 @@
 {
-  "as_of": "2026-11-23T04:59:47Z",
+  "as_of": "2026-11-25T04:45:25Z",
   "source": "yahoo",
   "note": "Delayed quotes for alerts and sizing checks. Your broker's price is the one that fills. detail.fetched is when each price was read.",
   "prices": {
-    "LCL.NS": 464.25
+    "LCL.NS": 464.25,
+    "HDFCLIFE.NS": 607.2,
+    "UJJIVANSFB.NS": 61.59,
+    "VIJAYA.NS": 1658.5,
+    "ANGELONE.NS": 345.75
   },
   "detail": {
     "LCL.NS": {
@@ -11,6 +15,30 @@
       "time": "2026-11-23T04:59:44Z",
       "source": "yahoo",
       "fetched": "2026-11-23T04:59:47Z"
+    },
+    "HDFCLIFE.NS": {
+      "prev_close": 574.95,
+      "time": "2026-11-25T04:45:24Z",
+      "source": "yahoo",
+      "fetched": "2026-11-25T04:45:25Z"
+    },
+    "UJJIVANSFB.NS": {
+      "prev_close": 60.5,
+      "time": "2026-11-25T04:45:21Z",
+      "source": "yahoo",
+      "fetched": "2026-11-25T04:45:25Z"
+    },
+    "VIJAYA.NS": {
+      "prev_close": 1572.6,
+      "time": "2026-11-25T04:25:30Z",
+      "source": "yahoo",
+      "fetched": "2026-11-25T04:25:30Z"
+    },
+    "ANGELONE.NS": {
+      "prev_close": 337.0,
+      "time": "2026-11-25T04:45:24Z",
+      "source": "yahoo",
+      "fetched": "2026-11-25T04:45:25Z"
     }
   }
 }

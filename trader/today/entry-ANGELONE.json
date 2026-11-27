@@ -1,0 +1,22 @@
+{
+  "created_by": "trader-entry",
+  "symbol": "ANGELONE.NS",
+  "setup": "orb",
+  "side": "buy",
+  "date": "2026-11-25",
+  "status": "triggered",
+  "time": "10:15 AM",
+  "bar_start": "10:10",
+  "bar_index": 11,
+  "price": 346.3,
+  "level": 344.55,
+  "interval": "5m",
+  "opening_range": {
+    "high": 344.55,
+    "low": 340.2,
+    "minutes": 15
+  },
+  "source": "yahoo",
+  "checked_at": "2026-11-25T04:45:02Z",
+  "reason": "the 10:10 bar closed above the range high"
+}
