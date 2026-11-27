@@ -446,8 +446,21 @@ class Orb(unittest.TestCase):
         hits, counts, failed = scan.scan_orb(spark_like, self.syms, D(2026, 10, 19), DT(2026, 10, 19, 10, 0), 15,
                                              0, 0, confirm)
         self.assertEqual(len(hits), 42)
-        self.assertEqual(counts["candidates"], len(asked))
+        self.assertEqual(asked.count("PARA"), 1)           # missing bars: re-read once, still missing
+        self.assertEqual(counts["candidates"], len(asked) - 1)
         self.assertLess(len(asked), 231)                   # stage 1 skipped most charts
+
+        # spark drops TSLA's 9:55 bar, its breakout bar; the v8 chart has it: TSLA must still be found
+        t = self.data["TSLA"]
+        gap = dict(t, h=None, l=None, c=[None if scan.ts_to_eastern(x).strftime("%H:%M") == "09:55" else c
+                                         for x, c in zip(t["t"], t["c"])])
+        hits, counts, failed = scan.scan_orb(dict(spark_like, TSLA=gap), ["TSLA"], D(2026, 10, 19),
+                                             DT(2026, 10, 19, 10, 0), 15, 0, 0, confirm)
+        self.assertEqual((counts["refetched"], counts["unusable"]), (1, 0))
+        self.assertEqual([(h["symbol"], h["at"], h["price"]) for h in hits], [("TSLA", "10:00 AM", 364.18)])
+        hits, counts, _ = scan.scan_orb(dict(spark_like, TSLA=gap), ["TSLA"], D(2026, 10, 19),
+                                        DT(2026, 10, 19, 10, 0), 15, 0, 0)       # no v8 to ask: unusable
+        self.assertEqual((hits, counts["unusable"]), ([], 1))
 
         def broken(sym):
             raise scan.ScanError("Yahoo answered HTTP 429 for /v8/finance/chart/%s" % sym)
@@ -649,7 +662,7 @@ class Cli(unittest.TestCase):
         self.assertIn("231 usable; 95 candidates, 10 confirmed", text)
         self.assertIn("PARTIAL: 85 more candidates were not checked", text)
         self.assertIn("5 of the 10 checked charts closed above their opening-range high by 10:00 AM", text)
-        self.assertEqual(sum(1 for c in calls if c.startswith("/v8/")), 10)
+        self.assertEqual(sum(1 for c in calls if c.startswith("/v8/")), 11)   # 10 confirmed + PARA re-read (gappy)
         self.assertEqual(sum(1 for c in calls if c.startswith("/v7/")), 12)   # 234 symbols, 20 a request
         self.assertTrue(all("range=1d&interval=5m" in c for c in calls))
 

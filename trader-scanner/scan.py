@@ -42,7 +42,9 @@ orb       Opening-range breakouts, 5-minute bars. The range is the first
           the most traded candidates first (price x volume so far), and says
           so when it stops short. A chart is usable only when every 5-minute
           bar from 9:15 to the cutoff is there (a missing bar is a halt or no
-          trades). Floors: --min-price 5 (last close), --min-volume 0.
+          trades). Spark sometimes drops a bar the v8 chart has, so a chart
+          with a gap in stage 1 is re-read from v8 (within --max-confirm) and
+          scanned when that one is whole. Floors: --min-price 5 (last close), --min-volume 0.
 
 Bars: null closes are dropped, a bar off the 5-minute grid (the live tick,
 like 10:49:45) is dropped, and a bar counts only once it is complete
@@ -722,32 +724,61 @@ def scan_orb(stage1, symbols, day, cutoff, or_minutes, min_price=0.0, min_volume
     Returns (hits, counts, failed {sym: why})."""
     n_range = or_minutes // BAR_MIN
     counts = {"requested": len(symbols), "fetched": 0, "unusable": 0, "illiquid": 0, "scanned": 0,
-              "candidates": 0, "confirmed": 0, "unconfirmed": 0}
-    hits, failed, cands = [], {}, []
+              "candidates": 0, "confirmed": 0, "unconfirmed": 0, "refetched": 0}
+    hits, failed, cands, gappy = [], {}, [], []
+
+    def volume(s, bars):
+        return sum(b["v"] for b in bars) if s.get("v") else (s.get("meta") or {}).get("regularMarketVolume") or 0
+
+    def take(sym, s, bars, full=None):
+        vol = volume(s, bars)
+        if bars[-1]["c"] < min_price or vol < min_volume:
+            counts["illiquid"] += 1
+            return
+        counts["scanned"] += 1
+        if orb_candidate(bars, n_range):
+            cands.append((sym, bars, bars[-1]["c"] * vol, full))
+
     for sym in symbols:
         s = stage1.get(sym)
         if not s:
             continue
         counts["fetched"] += 1
         bars = session_bars(s, day, cutoff)
-        if not usable(bars, day, cutoff, n_range):
+        if usable(bars, day, cutoff, n_range):
+            take(sym, s, bars)
+        elif confirm is not None and bars:
+            gappy.append((sym, bars[-1]["c"] * volume(s, bars)))
+        else:
+            counts["unusable"] += 1
+    # Spark sometimes drops a bar the v8 chart has (HDFCBANK.NS's 10:10 bar, Nov 27 2026, the
+    # bar it broke out on): re-read those charts whole, most traded first, within max_confirm.
+    gappy.sort(key=lambda x: -x[1])
+    if max_confirm and len(gappy) > max_confirm:
+        counts["unusable"] += len(gappy) - max_confirm
+        gappy = gappy[:max_confirm]
+    for sym, _ in gappy:
+        try:
+            s2 = confirm(sym)
+        except ScanError as e:
+            failed[sym] = str(e)
+            continue
+        full = session_bars(s2, day, cutoff)
+        if not usable(full, day, cutoff, n_range):
             counts["unusable"] += 1
             continue
-        vol = sum(b["v"] for b in bars) if s.get("v") else (s.get("meta") or {}).get("regularMarketVolume") or 0
-        if bars[-1]["c"] < min_price or vol < min_volume:
-            counts["illiquid"] += 1
-            continue
-        counts["scanned"] += 1
-        if orb_candidate(bars, n_range):
-            cands.append((sym, bars, bars[-1]["c"] * vol))
+        counts["refetched"] += 1
+        take(sym, s2, full, full)
     counts["candidates"] = len(cands)
     if confirm is not None and max_confirm and len(cands) > max_confirm:
         cands.sort(key=lambda x: -x[2])
         counts["unconfirmed"] = len(cands) - max_confirm
         cands = cands[:max_confirm]
-    for sym, bars, _ in cands:
+    for sym, bars, _, have in cands:
         full = bars
-        if confirm is not None:
+        if have is not None:
+            full = have  # already the v8 chart with highs and lows
+        elif confirm is not None:
             try:
                 s2 = confirm(sym)
             except ScanError as e:
@@ -1094,6 +1125,9 @@ def cmd_orb(a):
              "{:,}".format(counts["scanned"]),
              (" (%s under the price / volume floor)" % "{:,}".format(counts["illiquid"])) if counts["illiquid"] else "",
              "{:,}".format(counts["candidates"]), "{:,}".format(counts["confirmed"])))
+    if counts.get("refetched"):
+        print("Re-read %s chart%s whole from the v8 chart: Yahoo's spark answer had dropped a bar it has."
+              % ("{:,}".format(counts["refetched"]), "" if counts["refetched"] == 1 else "s"))
     if counts["unconfirmed"]:
         print("PARTIAL: %s more candidates were not checked (only the %s most traded are; --max-confirm 0 "
               "checks all)." % ("{:,}".format(counts["unconfirmed"]), "{:,}".format(a.max_confirm)))

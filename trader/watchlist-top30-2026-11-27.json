@@ -1,0 +1,612 @@
+{
+  "created_by": "trader-scanner",
+  "created_at": "2026-11-27T03:34:15Z",
+  "mode": "daily",
+  "as_of": "2026-11-26 close",
+  "universe": 2407,
+  "scanned": 738,
+  "failed": 0,
+  "stale": 0,
+  "stale_symbols": [],
+  "filled": [
+    "AARTIDRUGS.NS",
+    "AARTIPHARM.NS",
+    "AAVAS.NS",
+    "ABBOTINDIA.NS",
+    "ABCAPITAL.NS",
+    "ABDL.NS",
+    "ACE.NS",
+    "ADANIENT.NS",
+    "ADANIPORTS.NS",
+    "AEGISLOG.NS",
+    "AFFLE.NS",
+    "AGARWALEYE.NS",
+    "AGIIL.NS",
+    "AHLUCONT.NS",
+    "AJANTPHARM.NS",
+    "ALIVUS.NS",
+    "ALKEM.NS",
+    "AMAGI.NS",
+    "ANANDRATHI.NS",
+    "ANURAS.NS",
+    "APOLLOHOSP.NS",
+    "APOLLOPIPE.NS",
+    "APOLLOTYRE.NS",
+    "APTUS.NS",
+    "ARVINDFASN.NS",
+    "ASAHIINDIA.NS",
+    "ASHAPURMIN.NS",
+    "ASTRAMICRO.NS",
+    "ATHERENERG.NS",
+    "ATLANTAELE.NS",
+    "AUROPHARMA.NS",
+    "AVADHSUGAR.NS",
+    "AVALON.NS",
+    "AVANTIFEED.NS",
+    "AXISCADES.NS",
+    "AZAD.NS",
+    "BAJAJ-AUTO.NS",
+    "BAJAJHLDNG.NS",
+    "BALAMINES.NS",
+    "BALUFORGE.NS",
+    "BANSALWIRE.NS",
+    "BBTC.NS",
+    "BECTORFOOD.NS",
+    "BEML.NS",
+    "BHARATFORG.NS",
+    "BHARTIHEXA.NS",
+    "BIOCON.NS",
+    "BOSCHLTD.NS",
+    "BRIGADE.NS",
+    "BRITANNIA.NS",
+    "CAPLIPOINT.NS",
+    "CARTRADE.NS",
+    "CCL.NS",
+    "CELLO.NS",
+    "CEMPRO.NS",
+    "CENTUM.NS",
+    "CERA.NS",
+    "CESC.NS",
+    "CHOICEIN.NS",
+    "CIPLA.NS",
+    "CLEANMAX.NS",
+    "COLPAL.NS",
+    "COMSYN.NS",
+    "CONCOR.NS",
+    "CONCORDBIO.NS",
+    "COROMANDEL.NS",
+    "CORONA.NS",
+    "CRAFTSMAN.NS",
+    "CREDITACC.NS",
+    "CRISIL.NS",
+    "CSBBANK.NS",
+    "CYIENT.NS",
+    "DECNGOLD.NS",
+    "DEEPA.NS",
+    "DEEPAKFERT.NS",
+    "DIACABS.NS",
+    "DIGITIDE.NS",
+    "DIVISLAB.NS",
+    "DIXON.NS",
+    "DMART.NS",
+    "E2E.NS",
+    "ECLERX.NS",
+    "EICHERMOT.NS",
+    "EIDPARRY.NS",
+    "ELGIEQUIP.NS",
+    "EMMVEE.NS",
+    "ENDURANCE.NS",
+    "ENTERO.NS",
+    "FEDERALBNK.NS",
+    "FEDFINA.NS",
+    "FIEMIND.NS",
+    "FINCABLES.NS",
+    "FINEORG.NS",
+    "FLAIR.NS",
+    "FLUOROCHEM.NS",
+    "FORCEMOT.NS",
+    "FSL.NS",
+    "GABRIEL.NS",
+    "GLAXO.NS",
+    "GLENMARK.NS",
+    "GMBREW.NS",
+    "GODREJIND.NS",
+    "GODREJPROP.NS",
+    "GPPL.NS",
+    "GRANULES.NS",
+    "GROWW.NS",
+    "GSPLTRANS.NS",
+    "HAPPYFORGE.NS",
+    "HAVELLS.NS",
+    "HDBFS.NS",
+    "HDFCAMC.NS",
+    "HINDUNILVR.NS",
+    "HOMEFIRST.NS",
+    "HONASA.NS",
+    "HYUNDAI.NS",
+    "ICICIGI.NS",
+    "ICICILIFE.NS",
+    "ICIL.NS",
+    "IDEAFORGE.NS",
+    "IIFLCAPS.NS",
+    "IKS.NS",
+    "INDGN.NS",
+    "INDIGO.NS",
+    "IOB.NS",
+    "IRCON.NS",
+    "JAYBARMARU.NS",
+    "JINDALSAW.NS",
+    "JINDALSTEL.NS",
+    "JKCEMENT.NS",
+    "JSFB.NS",
+    "JSLL.NS",
+    "JTLIND.NS",
+    "JUBLFOOD.NS",
+    "JYOTICNC.NS",
+    "KAJARIACER.NS",
+    "KALAMANDIR.NS",
+    "KANOHAR.NS",
+    "KDDL.NS",
+    "KENNAMET.NS",
+    "KFINTECH.NS",
+    "KIMS.NS",
+    "KIRIINDUS.NS",
+    "KIRLOSENG.NS",
+    "KMEW.NS",
+    "KOPRAN.NS",
+    "KOTAKBANK.NS",
+    "KPIGREEN.NS",
+    "KPIL.NS",
+    "KPRMILL.NS",
+    "KRISHANA.NS",
+    "KSHINTL.NS",
+    "LAURUSLABS.NS",
+    "LCL.NS",
+    "LEMONTREE.NS",
+    "LENSKART.NS",
+    "LICHSGFIN.NS",
+    "LINDEINDIA.NS",
+    "LLOYDSENGG.NS",
+    "LLOYDSENT.NS",
+    "LMW.NS",
+    "LTTS.NS",
+    "LUMAXTECH.NS",
+    "LUMINO.NS",
+    "LUPIN.NS",
+    "MAHSEAMLES.NS",
+    "MANAKCOAT.NS",
+    "MANKIND.NS",
+    "MANORAMA.NS",
+    "MARICO.NS",
+    "MARINE.NS",
+    "MBAPL.NS",
+    "MEDANTA.NS",
+    "MEDPLUS.NS",
+    "METROPOLIS.NS",
+    "MINDACORP.NS",
+    "MOBIKWIK.NS",
+    "MOSCHIP.NS",
+    "MRF.NS",
+    "MSTCLTD.NS",
+    "MUTHOOTFIN.NS",
+    "NCC.NS",
+    "NUVAMA.NS",
+    "NYKAA.NS",
+    "OFSS.NS",
+    "ONESOURCE.NS",
+    "OPTIEMUS.NS",
+    "PAGEIND.NS",
+    "PAISALO.NS",
+    "PARAS.NS",
+    "PERMAGN.NS",
+    "PFC.NS",
+    "PFOCUS.NS",
+    "PGIL.NS",
+    "PIDILITIND.NS",
+    "PNBHOUSING.NS",
+    "PNGJL.NS",
+    "POONAWALLA.NS",
+    "PRICOLLTD.NS",
+    "PRIVISCL.NS",
+    "PROTEAN.NS",
+    "PTCIL.NS",
+    "PVRINOX.NS",
+    "QPOWER.NS",
+    "RAINBOW.NS",
+    "RAYMONDREL.NS",
+    "RBA.NS",
+    "REGAAL.NS",
+    "RENTOMOJO.NS",
+    "RESPONIND.NS",
+    "RKFORGE.NS",
+    "RMC.NS",
+    "ROLEXRINGS.NS",
+    "ROSSTECH.NS",
+    "RPEL.NS",
+    "RRKABEL.NS",
+    "RUBICON.NS",
+    "SAFARI.NS",
+    "SAILIFE.NS",
+    "SAMBHV.NS",
+    "SANDHAR.NS",
+    "SANGHVIMOV.NS",
+    "SANSERA.NS",
+    "SAPPHIRE.NS",
+    "SARDAEN.NS",
+    "SAREGAMA.NS",
+    "SBIFUNDS.NS",
+    "SBILIFE.NS",
+    "SGFIN.NS",
+    "SGMART.NS",
+    "SHAILY.NS",
+    "SHALPAINTS.NS",
+    "SHARDACROP.NS",
+    "SHILPAMED.NS",
+    "SHREECEM.NS",
+    "SHREEJISPG.NS",
+    "SHYAMMETL.NS",
+    "SIGNATURE.NS",
+    "SIRCA.NS",
+    "SKIPPER.NS",
+    "SOLARINDS.NS",
+    "SOMANYCERA.NS",
+    "SONACOMS.NS",
+    "SPORTKING.NS",
+    "SRF.NS",
+    "SSRETAIL.NS",
+    "STARHEALTH.NS",
+    "STEAMHOUSE.NS",
+    "STYLEBAAZA.NS",
+    "SUBEXLTD.NS",
+    "SUDARSCHEM.NS",
+    "SUDEEPPHRM.NS",
+    "SUNDARMFIN.NS",
+    "SUNSHINE.NS",
+    "SWSOLAR.NS",
+    "SYMBIOTEC.NS",
+    "SYNGENE.NS",
+    "TATACOMM.NS",
+    "TBOTEK.NS",
+    "TCIEXP.NS",
+    "TECHNOCRAF.NS",
+    "TENNIND.NS",
+    "TFCILTD.NS",
+    "THANGAMAYL.NS",
+    "THELEELA.NS",
+    "THERMAX.NS",
+    "TI.NS",
+    "TIINDIA.NS",
+    "TIPSMUSIC.NS",
+    "TRANSRAILL.NS",
+    "TRITURBINE.NS",
+    "TRIVENIPT.NS",
+    "UNIMECH.NS",
+    "URBANCO.NS",
+    "UTLSOLAR.NS",
+    "UTTAMSUGAR.NS",
+    "VEDPOWER.NS",
+    "VENUSPIPES.NS",
+    "VOLTAS.NS",
+    "WAAREEENER.NS",
+    "WABAG.NS",
+    "WALCHANNAG.NS",
+    "WHEELS.NS",
+    "YATRA.NS",
+    "ZENTEC.NS",
+    "ZFCVINDIA.NS"
+  ],
+  "source": "yahoo",
+  "filters": {
+    "min_price": 5.0,
+    "min_volume": 0,
+    "min_value": 100000000.0
+  },
+  "note": "A scan is a list of charts that match a rule, not a list of stocks to buy.",
+  "hits": [
+    {
+      "symbol": "HDFCBANK.NS",
+      "setups": [
+        "breakout_20d"
+      ],
+      "price": 862.0,
+      "close_date": "2026-11-26",
+      "rsi": 72.7,
+      "volume": 70441313
+    },
+    {
+      "symbol": "RELIANCE.NS",
+      "setups": [
+        "breakout_20d"
+      ],
+      "price": 1396.2,
+      "close_date": "2026-11-26",
+      "rsi": 72.1,
+      "volume": 20022652
+    },
+    {
+      "symbol": "BSE.NS",
+      "setups": [
+        "breakout_20d"
+      ],
+      "price": 3990.4,
+      "close_date": "2026-11-26",
+      "rsi": 69.8,
+      "volume": 6443307
+    },
+    {
+      "symbol": "ICICIBANK.NS",
+      "setups": [
+        "bull_flag"
+      ],
+      "price": 1611.0,
+      "close_date": "2026-11-26",
+      "rsi": 64.8,
+      "volume": 15384079
+    },
+    {
+      "symbol": "JWL.NS",
+      "setups": [
+        "breakout_20d"
+      ],
+      "price": 238.69,
+      "close_date": "2026-11-26",
+      "rsi": 67.3,
+      "volume": 98466955
+    },
+    {
+      "symbol": "INFY.NS",
+      "setups": [
+        "reclaim_ma20"
+      ],
+      "price": 1183.0,
+      "close_date": "2026-11-26",
+      "rsi": 61.0,
+      "volume": 16673075
+    },
+    {
+      "symbol": "MCX.NS",
+      "setups": [
+        "breakout_20d"
+      ],
+      "price": 3835.0,
+      "close_date": "2026-11-26",
+      "rsi": 66.7,
+      "volume": 4853371
+    },
+    {
+      "symbol": "TCS.NS",
+      "setups": [
+        "breakout_20d"
+      ],
+      "price": 2640.3,
+      "close_date": "2026-11-26",
+      "rsi": 70.7,
+      "volume": 5532547
+    },
+    {
+      "symbol": "APLAPOLLO.NS",
+      "setups": [
+        "oversold",
+        "oversold_bounce"
+      ],
+      "price": 1481.5,
+      "close_date": "2026-11-26",
+      "rsi": 16.0,
+      "volume": 9331887
+    },
+    {
+      "symbol": "AXISBANK.NS",
+      "setups": [
+        "bull_flag"
+      ],
+      "price": 1408.0,
+      "close_date": "2026-11-26",
+      "rsi": 64.9,
+      "volume": 8710067
+    },
+    {
+      "symbol": "GREAVESCOT.NS",
+      "setups": [
+        "breakout_20d"
+      ],
+      "price": 325.79,
+      "close_date": "2026-11-26",
+      "rsi": 88.6,
+      "volume": 33220443
+    },
+    {
+      "symbol": "PRESTIGE.NS",
+      "setups": [
+        "breakout_20d"
+      ],
+      "price": 1832.1,
+      "close_date": "2026-11-26",
+      "rsi": 74.0,
+      "volume": 5491930
+    },
+    {
+      "symbol": "SBIN.NS",
+      "setups": [
+        "bull_flag"
+      ],
+      "price": 1136.65,
+      "close_date": "2026-11-26",
+      "rsi": 70.3,
+      "volume": 8814380
+    },
+    {
+      "symbol": "BAJFINANCE.NS",
+      "setups": [
+        "bull_flag"
+      ],
+      "price": 1097.85,
+      "close_date": "2026-11-26",
+      "rsi": 58.1,
+      "volume": 7789302
+    },
+    {
+      "symbol": "TORNTPHARM.NS",
+      "setups": [
+        "breakout_20d"
+      ],
+      "price": 5019.1,
+      "close_date": "2026-11-26",
+      "rsi": 70.5,
+      "volume": 1610947
+    },
+    {
+      "symbol": "TATASTEEL.NS",
+      "setups": [
+        "oversold_bounce"
+      ],
+      "price": 163.54,
+      "close_date": "2026-11-26",
+      "rsi": 35.7,
+      "volume": 49059199
+    },
+    {
+      "symbol": "LAURUSLABS.NS",
+      "setups": [
+        "breakout_20d"
+      ],
+      "price": 2505.0,
+      "close_date": "2026-11-26",
+      "rsi": 66.1,
+      "volume": 3168193
+    },
+    {
+      "symbol": "SHAILY.NS",
+      "setups": [
+        "breakout_20d",
+        "reclaim_ma20"
+      ],
+      "price": 3390.0,
+      "close_date": "2026-11-26",
+      "rsi": 64.0,
+      "volume": 2307554
+    },
+    {
+      "symbol": "HEGAM.NS",
+      "setups": [
+        "reclaim_ma20"
+      ],
+      "price": 280.99,
+      "close_date": "2026-11-26",
+      "rsi": 53.7,
+      "volume": 27678061
+    },
+    {
+      "symbol": "DHAMPURSUG.NS",
+      "setups": [
+        "breakout_20d",
+        "reclaim_ma20"
+      ],
+      "price": 180.01,
+      "close_date": "2026-11-26",
+      "rsi": 58.2,
+      "volume": 40822773
+    },
+    {
+      "symbol": "HCLTECH.NS",
+      "setups": [
+        "breakout_20d",
+        "reclaim_ma20"
+      ],
+      "price": 1468.6,
+      "close_date": "2026-11-26",
+      "rsi": 67.1,
+      "volume": 4995495
+    },
+    {
+      "symbol": "HUBTOWN.NS",
+      "setups": [
+        "breakout_20d"
+      ],
+      "price": 215.04,
+      "close_date": "2026-11-26",
+      "rsi": 71.7,
+      "volume": 28071640
+    },
+    {
+      "symbol": "M&M.NS",
+      "setups": [
+        "bull_flag"
+      ],
+      "price": 3487.5,
+      "close_date": "2026-11-26",
+      "rsi": 67.7,
+      "volume": 1609942
+    },
+    {
+      "symbol": "POLICYBZR.NS",
+      "setups": [
+        "breakout_20d"
+      ],
+      "price": 1170.0,
+      "close_date": "2026-11-26",
+      "rsi": 60.8,
+      "volume": 4767451
+    },
+    {
+      "symbol": "KALYANKJIL.NS",
+      "setups": [
+        "bull_flag"
+      ],
+      "price": 639.8,
+      "close_date": "2026-11-26",
+      "rsi": 56.0,
+      "volume": 8188852
+    },
+    {
+      "symbol": "KFINTECH.NS",
+      "setups": [
+        "breakout_20d"
+      ],
+      "price": 995.0,
+      "close_date": "2026-11-26",
+      "rsi": 66.5,
+      "volume": 4571965
+    },
+    {
+      "symbol": "WIPRO.NS",
+      "setups": [
+        "reclaim_ma20"
+      ],
+      "price": 196.54,
+      "close_date": "2026-11-26",
+      "rsi": 61.6,
+      "volume": 22745716
+    },
+    {
+      "symbol": "SUNPHARMA.NS",
+      "setups": [
+        "breakout_20d"
+      ],
+      "price": 1915.7,
+      "close_date": "2026-11-26",
+      "rsi": 65.2,
+      "volume": 2313163
+    },
+    {
+      "symbol": "HEROMOTOCO.NS",
+      "setups": [
+        "breakout_20d"
+      ],
+      "price": 5789.0,
+      "close_date": "2026-11-26",
+      "rsi": 68.8,
+      "volume": 763692
+    },
+    {
+      "symbol": "BHEL.NS",
+      "setups": [
+        "reclaim_ma20"
+      ],
+      "price": 418.95,
+      "close_date": "2026-11-26",
+      "rsi": 48.9,
+      "volume": 10414021
+    }
+  ],
+  "note_filter": "Top 30 of the daily scan by traded value (price x volume)."
+}

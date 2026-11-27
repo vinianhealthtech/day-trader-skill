@@ -154,7 +154,11 @@ stocks take 121 spark requests, so stage 1 is about 40 % of that. For a fast ans
 the daily watchlist or a list of names you trade (`--watchlist`, `--symbols`).
 
 A chart is usable only when every 5-minute bar from 9:15 to the cutoff is
-there; a missing bar means a halt or a thin stock. Null closes are dropped,
+there; a missing bar means a halt or a thin stock. Spark sometimes drops a
+bar the v8 chart has (HDFCBANK.NS's 10:10 bar on Nov 27 2026, the bar it broke
+out on), so a chart with a gap in stage 1 is re-read whole from v8, the most
+traded first and within `--max-confirm`, and scanned when that one is whole;
+the output says how many were re-read. Null closes are dropped,
 a bar off the 5-minute grid (the live tick, like 10:43:07) is dropped, and a
 bar counts only once it is complete (start + 5 minutes). Before 9:35 AM IST, on a
 weekend or NSE holiday, after the 3:30 PM close, or after `no_entries_after`

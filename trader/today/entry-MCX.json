@@ -1,0 +1,22 @@
+{
+  "created_by": "trader-entry",
+  "symbol": "MCX.NS",
+  "setup": "orb",
+  "side": "buy",
+  "date": "2026-11-27",
+  "status": "triggered",
+  "time": "9:45 AM",
+  "bar_start": "09:40",
+  "bar_index": 5,
+  "price": 3897.0,
+  "level": 3870.9,
+  "interval": "5m",
+  "opening_range": {
+    "high": 3870.9,
+    "low": 3836.2,
+    "minutes": 15
+  },
+  "source": "yahoo",
+  "checked_at": "2026-11-27T07:18:19Z",
+  "reason": "the 9:40 bar closed above the range high"
+}
