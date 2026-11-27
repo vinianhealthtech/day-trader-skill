@@ -274,7 +274,7 @@ class Daily(unittest.TestCase):
         self.assertEqual({h["symbol"]: h["setups"] for h in hits}, self.EXPECT)
         self.assertEqual(last, D(2026, 10, 16))
         self.assertEqual(counts, {"requested": 19, "fetched": 19, "illiquid": 0, "short": 0, "stale": 0,
-                                  "stale_symbols": [], "scanned": 19, "hits": 15})
+                                  "stale_symbols": [], "scanned": 19, "saved_volume": 0, "hits": 15})
         for sym, tag in self.REEL.items():
             self.assertIn(tag, self.EXPECT[sym], sym)
         blk = [h for h in hits if h["symbol"] == "BLK"][0]
@@ -293,6 +293,40 @@ class Daily(unittest.TestCase):
         s = {"t": [ts("2026-11-25 09:15"), ts("2026-11-27 09:15")], "c": [10.0, 11.0], "meta": {}}
         self.assertEqual(len(scan.daily_closes(s, scan.parse_now("2026-11-27 15:29"))), 1)   # no early close
         self.assertEqual(len(scan.daily_closes(s, scan.parse_now("2026-11-27 15:30"))), 2)
+
+    def test_a_missing_close_is_filled_from_the_last_5_minute_bar(self):
+        # ACC.NS on Thu Nov 26 2026: no Nov 25 daily close, but Nov 25's 5-minute bars end 15:25 at 1262.9
+        day = D(2026, 11, 25)
+        daily = {"t": [ts("2026-11-23 09:15"), ts("2026-11-25 09:15")], "c": [1255.8, None], "meta": {}}
+        five = ["2026-11-25 %s" % t for t in ("09:15", "15:20", "15:25")]
+        full = {"t": [ts(x) for x in five], "c": [1276.2, 1263.0, 1262.9], "h": None, "l": None, "v": None}
+        short = dict(full, t=full["t"][:2], c=full["c"][:2])     # no 3:25 PM bar: the day is not known
+        data = {"ACC": dict(daily), "THIN": dict(daily), "HDFC": {"t": [ts("2026-11-25 09:15")], "c": [846.2]}}
+        filled = scan.fill_closes(data, {"ACC": full, "THIN": short, "HDFC": full}, day)
+        self.assertEqual(filled, ["ACC"])                           # HDFC already had its close
+        now = scan.parse_now("2026-11-26 09:00")
+        self.assertEqual(scan.daily_closes(data["ACC"], now)[-1], (day, 1262.9))
+        self.assertEqual(scan.daily_closes(data["THIN"], now)[-1][0], D(2026, 11, 23))
+        self.assertEqual(scan.daily_closes(data["HDFC"], now)[-1], (day, 846.2))
+        self.assertEqual(scan.fill_closes(data, {"ACC": full}, D(2026, 11, 24)), [])   # Nov 24 was a holiday
+
+    def test_the_volume_day(self):
+        # Yahoo's meta volume: the last full session's before the open and on a holiday, today's so far
+        # during the session, today's full volume after the close
+        at = lambda t: scan.volume_day(scan.parse_now(t))
+        self.assertEqual(at("2026-11-26 08:05"), (False, D(2026, 11, 25)))
+        self.assertEqual(at("2026-11-26 09:30"), (True, D(2026, 11, 25)))
+        self.assertEqual(at("2026-11-25 09:30"), (True, D(2026, 11, 23)))   # Nov 24 was a holiday
+        self.assertEqual(at("2026-11-25 18:26"), (False, D(2026, 11, 25)))
+        self.assertEqual(at("2026-11-28 10:00"), (False, D(2026, 11, 27)))  # Saturday
+
+    def test_saved_volume_replaces_the_volume_so_far(self):
+        # 10:50 AM Monday: BLK has traded under 1M shares so far; its saved full-day volume clears the floor
+        now = scan.parse_now("2026-10-19 10:50")
+        _, so_far, _ = scan.scan_daily(self.data, self.syms, now, 5, 1000000)
+        hits, saved, _ = scan.scan_daily(self.data, self.syms, now, 5, 1000000, 0, {"BLK": 2000000, "ZZZ": 5})
+        self.assertEqual((saved["illiquid"], saved["saved_volume"]), (so_far["illiquid"] - 1, 1))
+        self.assertIn("BLK", [h["symbol"] for h in hits])
 
     def test_liquidity_filter(self):
         # meta is Yahoo's as of 10:50 AM Monday, so the volume is the day's so far

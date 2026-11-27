@@ -99,8 +99,18 @@ least `--min-price` and last session's traded value (price times volume) at
 least `--min-value`, ₹10 crore by default. A rupee floor works across prices:
 a share-count floor would drop ABB at ₹5,000 a share and keep a ₹10 penny
 stock. On Nov 20, 667 of the 2,407 cleared it. Run it before the open or after
-the close: during the session the volume is the day's so far, and today's
-daily bar is left out until the 3:30 PM close.
+the close: today's daily bar is left out until the 3:30 PM close. During the
+session Yahoo's volume is the day's so far, so each run outside market hours
+saves every chart's full-session volume to `trader/state/daily-volume.json`,
+and a run during the session uses those for the liquidity floor (it says so).
+With nothing saved for the last session it falls back to the volume so far
+and says that fewer charts pass.
+
+Yahoo sometimes leaves a day's daily close out while its 5-minute bars are
+there (326 NSE charts had no Nov 25 2026 close the next morning). Yahoo's
+daily close is the close of the last 5-minute bar, so the scan fetches those
+charts' 5-minute bars (20 a request) and fills the close from the 3:25 PM bar.
+A chart without that bar stays stale and is left out, named in the output.
 
 The setups are computed from daily closes only (spark has no highs or lows),
 so they are close cousins of the reel's `refs/scan.py`, which used highs and

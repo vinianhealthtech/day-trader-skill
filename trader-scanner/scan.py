@@ -479,6 +479,31 @@ def daily_closes(series, now_utc):
     return sorted(out.items())
 
 
+def fill_closes(data, intraday, day):
+    """Yahoo sometimes leaves a day's daily close out (326 NSE charts for Wed Nov 25 2026)
+    while that day's 5-minute bars are all there. Its daily close is the close of the
+    last 5-minute bar, so fill `day` from it when that bar (3:25 PM) is there.
+    Changes `data` in place; returns the symbols filled."""
+    s = session(day)
+    if s is None:
+        return []
+    end = datetime.datetime.combine(day, s[1])
+    last_slot = end - datetime.timedelta(minutes=BAR_MIN)
+    filled = []
+    for sym, series in intraday.items():
+        d = data.get(sym)
+        if not d or any(c is not None and ts_to_eastern(t).date() == day for t, c in zip(d["t"], d["c"])):
+            continue
+        bars = session_bars(series, day, end)
+        if not bars or bars[-1]["start"] != last_slot:
+            continue
+        utc = eastern_to_utc(datetime.datetime.combine(day, OPEN))
+        d["t"] = list(d["t"]) + [int((utc - datetime.datetime(1970, 1, 1)).total_seconds())]
+        d["c"] = list(d["c"]) + [bars[-1]["c"]]
+        filled.append(sym)
+    return filled
+
+
 def find_setups(closes):
     """closes (oldest first, >= 30) -> (setup keys, numbers)."""
     c = closes
@@ -505,14 +530,37 @@ def find_setups(closes):
                   "run_pct": run * 100, "range5_pct": rng5 * 100}
 
 
-def scan_daily(data, symbols, now_utc, min_price, min_volume, min_value=0):
+def last_session(day):
+    """The last trading day before `day`."""
+    d = day - datetime.timedelta(days=1)
+    while not trading_day(d)[0]:
+        d -= datetime.timedelta(days=1)
+    return d
+
+
+def volume_day(now_utc):
+    """(live, day): which session Yahoo's meta volume belongs to at this clock. Live is
+    True during the session, when the meta volume is today's so far and `day` is the
+    last full session, the one whose volume the liquidity filter wants."""
+    now = to_eastern(now_utc)
+    s = session(now.date())
+    if s and s[0] <= now.time() < s[1]:
+        return True, last_session(now.date())
+    if s and now.time() >= s[1]:
+        return False, now.date()
+    return False, last_session(now.date())
+
+
+def scan_daily(data, symbols, now_utc, min_price, min_volume, min_value=0, volumes=None):
     """Pure. data = {SYM: series}. Returns (hits, counts, last_date). Liquid means
     price >= min_price, volume >= min_volume and price x volume >= min_value.
     A chart whose last close is older than the latest session in the data (Yahoo
     left that day's close null) is stale: counted, listed in counts["stale_symbols"],
-    never scanned on an old price."""
+    never scanned on an old price. `volumes` ({SYM: shares}, the last full session's,
+    saved by a scan outside market hours) replaces the meta volume where it has one."""
     hits, dates, ready = [], {}, []
-    counts = {"requested": len(symbols), "fetched": 0, "illiquid": 0, "short": 0, "stale": 0, "scanned": 0}
+    counts = {"requested": len(symbols), "fetched": 0, "illiquid": 0, "short": 0, "stale": 0, "scanned": 0,
+              "saved_volume": 0}
     for sym in symbols:
         s = data.get(sym)
         if not s:
@@ -524,6 +572,9 @@ def scan_daily(data, symbols, now_utc, min_price, min_volume, min_value=0):
         if price is None and bars:
             price = bars[-1][1]
         vol = meta.get("regularMarketVolume")
+        if volumes and volumes.get(sym) is not None:
+            vol = volumes[sym]
+            counts["saved_volume"] += 1
         if price is None or price < min_price or (min_volume > 0 and (vol is None or vol < min_volume)) \
                 or (min_value > 0 and (vol is None or price * vol < min_value)):
             counts["illiquid"] += 1
@@ -883,12 +934,40 @@ def cmd_daily(a):
         progress(a, "Fetching daily closes for %s symbols (%d spark requests)..."
                  % ("{:,}".format(len(symbols)), (len(symbols) + SPARK_MAX - 1) // SPARK_MAX))
         data, failed = fetch_spark(symbols, "3mo", "1d", a.pause, a)
-    hits, counts, last_date = scan_daily(data, symbols, now, a.min_price, a.min_volume, a.min_value)
+    live, vday = volume_day(now)
+    volumes, vpath = None, os.path.join(os.path.dirname(a.out) or ".", "state", "daily-volume.json")
+    if not a.offline:
+        try:
+            with open(vpath) as f:
+                saved = json.load(f)
+        except (OSError, ValueError):
+            saved = {}
+        same = saved.get("session") == vday.isoformat() and isinstance(saved.get("volume"), dict)
+        if live:
+            volumes = saved["volume"] if same else None
+        elif not a.no_write and not a.now:  # a pinned clock with live data would save the wrong day
+            # outside market hours the meta volume is a full session's: keep it for mid-session scans
+            keep = dict(saved["volume"]) if same else {}
+            keep.update({s: d["meta"]["regularMarketVolume"] for s, d in data.items()
+                         if (d.get("meta") or {}).get("regularMarketVolume") is not None})
+            write_json(vpath, {"created_by": "trader-scanner", "session": vday.isoformat(), "volume": keep})
+    hits, counts, last_date = scan_daily(data, symbols, now, a.min_price, a.min_volume, a.min_value, volumes)
+    filled = []
+    if counts["stale"] and last_date and not a.offline:
+        stale = counts["stale_symbols"]
+        progress(a, "Filling %s missing %s closes from 5-minute bars (%d spark requests)..."
+                 % ("{:,}".format(len(stale)), last_date.isoformat(), (len(stale) + SPARK_MAX - 1) // SPARK_MAX))
+        intraday, _ = fetch_spark(stale, "5d", "5m", a.pause, a)
+        filled = fill_closes(data, intraday, last_date)
+        if filled:
+            hits, counts, last_date = scan_daily(data, symbols, now, a.min_price, a.min_volume, a.min_value,
+                                                 volumes)
+    counts["filled"] = len(filled)
     nfailed = len(symbols) - counts["fetched"]
     as_of = ("%s close" % last_date.isoformat()) if last_date else None
     doc = {"created_by": "trader-scanner", "created_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "mode": "daily",
            "as_of": as_of, "universe": len(symbols), "scanned": counts["scanned"], "failed": nfailed,
-           "stale": counts["stale"], "stale_symbols": counts["stale_symbols"], "source": "yahoo",
+           "stale": counts["stale"], "stale_symbols": counts["stale_symbols"], "filled": filled, "source": "yahoo",
            "filters": {"min_price": a.min_price, "min_volume": a.min_volume, "min_value": a.min_value},
            "note": NOTE, "hits": hits}
     if a.offline:
@@ -912,6 +991,16 @@ def cmd_daily(a):
                            "{:,}".format(counts["fetched"] - counts["illiquid"]), " and ".join(floor),
                            (", %d had under %d days" % (counts["short"], MIN_DAILY_BARS)) if counts["short"] else "",
                            "{:,}".format(counts["scanned"])))
+    if live and not a.offline:
+        if counts["saved_volume"]:
+            print("Market open: liquidity uses the saved %s volume for %s charts, not today's volume so far."
+                  % (vday.isoformat(), "{:,}".format(counts["saved_volume"])))
+        else:
+            print("Market open: no saved %s volume, so liquidity uses today's volume so far (fewer charts pass). "
+                  "Run daily before the open or after the close to save it." % vday.isoformat())
+    if filled:
+        print("Filled %s missing %s close%s from the last 5-minute bar (Yahoo left the daily close out)."
+              % ("{:,}".format(len(filled)), last_date.isoformat(), "" if len(filled) == 1 else "s"))
     if counts["stale"]:
         names = counts["stale_symbols"]
         print("Left out %s stale chart%s: Yahoo has no %s close for %s yet (%s%s). Re-run later to scan them."
